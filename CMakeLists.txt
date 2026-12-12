@@ -27,9 +27,9 @@ if (WIN32)
     set (CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
 endif()
 
-# If we are compiling for Mac OS we want to target OS versions down to 10.9
+# If we are compiling for Mac OS we want to target OS versions down to 10.12
 if (APPLE)
-    set (CMAKE_OSX_DEPLOYMENT_TARGET "10.9" CACHE INTERNAL "")
+    set (CMAKE_OSX_DEPLOYMENT_TARGET "10.12" CACHE INTERNAL "")
 
     # Build universal binaries by default. This has to be a cache variable, a normal variable would be removed
     # when project() creates the cache entry during the first configure, resulting in a build for the host

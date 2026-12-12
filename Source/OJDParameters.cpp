@@ -107,7 +107,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout OJDParameters::createParamet
     });
 }
 
-juce::StringArray OJDParameters::getPresetMangagerParameters()
+juce::StringArray OJDParameters::getPresetManagerParameters()
 {
     return { Sliders::Drive::id, Sliders::Tone::id, Sliders::Volume::id, Switches::HpLp::id };
 }
