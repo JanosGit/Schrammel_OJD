@@ -1,0 +1,50 @@
+name: 👷‍♀️ Build for Linux
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+jobs:
+
+  build_plugin_linux:
+    name: 👷‍♀️ 🐧 Build and codesign plugin for Linux
+    runs-on: ubuntu-26.04
+    steps:
+      # Setting up dependencies =============================================================================
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Install packets
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libfreetype-dev libfontconfig1-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libxi-dev libegl-dev libglu1-mesa-dev mesa-common-dev
+
+
+      # CMake configuration ================================================================================
+      - name: Configure CMake
+        working-directory: ${{ runner.workspace }}
+        run: cmake -S Schrammel_OJD -B ${{ runner.workspace }}/build -DCMAKE_BUILD_TYPE=Release -DCOPY_PLUGIN_AFTER_BUILD=FALSE
+
+
+      # Build ==============================================================================================
+      - name: Build
+        working-directory: ${{ runner.workspace }}/build
+        run: cmake --build .
+
+
+      # Move the built files to the output folder ==========================================================
+      - name: Create output folder
+        run: mkdir ${{ runner.workspace }}/OJD-build-output
+
+      - name: Move VST3 to output folder
+        run: mv ${{ runner.workspace }}/build/OJD-VST3_artefacts/Release/VST3 ${{ runner.workspace }}/OJD-build-output
+
+
+      # Upload build artifacts ============================================================================
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: OJD-build-output-linux
+          path: ${{ runner.workspace }}/OJD-build-output

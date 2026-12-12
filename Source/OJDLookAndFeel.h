@@ -42,22 +42,17 @@ public:
                            float, float, juce::Slider&) override
     {
         auto bounds = getSquareCenteredInRectangle (x, y, width, height);
+
+        // The knob circle fills the knob.svg canvas exactly, so fitting the drawable into the square
+        // bounds and rotating around their centre makes the knob rotate without wobbling
+        auto placement = juce::RectanglePlacement (juce::RectanglePlacement::centred)
+                             .getTransformToFit (knob->getDrawableBounds(), bounds);
+
         auto centre = bounds.getCentre();
-        auto shiftX = bounds.getX() - static_cast<float> (x);
-        auto shiftY = bounds.getY() - static_cast<float> (y);
 
-        // The true centre of the knob svgs is slighly off centre, this will correct that issue
-        centre.x += -0.01739130435f * bounds.getWidth();
-        centre.y += -0.00434782608f * bounds.getHeight();
+        auto rotationAngle = (sliderPosProportional - 0.5f) * 1.5f * juce::MathConstants<float>::pi;
 
-        auto rotationAngle = (sliderPosProportional -0.5f) * 1.5f * juce::MathConstants<float>::pi;
-
-        auto transform = juce::AffineTransform::scale (bounds.getWidth() / knob->getWidth())
-                                               .translated (shiftX, shiftY)
-                                               .rotated (rotationAngle, centre.x, centre.y);
-        knob->setTransform (transform);
-
-        knob->drawAt (g, static_cast<float> (x), static_cast<float> (y), 1.0f);
+        knob->draw (g, 1.0f, placement.rotated (rotationAngle, centre.x, centre.y));
     }
 
     template <typename T>

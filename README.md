@@ -10,16 +10,17 @@ Just add it to your FX chain before your digital amp simulation of choice and ge
 
 ![](Documentation/Images/OJD_Cubase.png)
 
-## License
-The OJD is licensed under a [GPLv3](https://www.gnu.org/licenses/licenses.en.html#GPL) license. This license applies to all parts of this repository except for 
-- The external third party dependencies that can be found as git submodules in the `Ext` subdirectory and contain their own license information. These licenses are all GPLv3 compatible, so the OJD as a combined product is under GPLv3 license
-- The Windows installer, found in the `Deployment/Windows` subdirectory, which is licensed under a [LGPLv3](https://www.gnu.org/licenses/licenses.en.html#LGPL) license as the distributed versions of the installer will contain the closed source Microsoft Visual C++ redistributable runtime library installer
+## Licence
+The OJD plugin and its source code is licensed under a [GPLv3](https://www.gnu.org/licenses/gpl-3.0.html) licence. This licence applies to all parts of this repository except for 
+
+- The external third party dependencies that can be found as git submodules in the `Ext` subdirectory and contain their own licence information. Most notably, the JUCE framework is used under the terms of the [AGPLv3](https://www.gnu.org/licenses/agpl-3.0.html). All other dependencies are under permissive licences compatible with both the GPLv3 and the AGPLv3. As a consequence, the distributed OJD plugin binaries, which combine all of these parts, are subject to the terms of the AGPLv3 as well.
+- The Windows installer, found in the `Deployment/Windows` subdirectory, which is licensed under a [LGPLv3](https://www.gnu.org/licenses/licenses.en.html#LGPL) licence as the distributed versions of the installer will contain the closed source Microsoft Visual C++ redistributable runtime library installer
 
 ## How to get the OJD? 🤷‍♀️🤷‍♂️
 
 The plugin is currently in a late, mostly stable beta phase. To download the latest build, go to [my website](https://schrammel.io) and download it for free or alternatively browse the releases directly here on GitHub. Feeback is welcome, you can reach me via the contact via my website or post issues here on GitHub! 
 
-The OJD is currently available for Mac OS and Windows as VST3 and AU (Mac OS only) plugin. I'm working on getting AAX signing up & running to also release an AAX version in the near future.
+The OJD is currently available for Mac OS and Windows as VST3 and AU (Mac OS only) plugin. An AAX version is built from source as well, using the AAX SDK that comes with JUCE.
 
 ## Thank goes out to...
 1. My long time good friend and band mate [Henning Oskamp](http://www.henningoskamp.de) for his incredible work on the user interface and website design. The plugin would not look half as good if I had tried designing it ❤️
@@ -57,6 +58,15 @@ On Windows you can directly open the CMake project in Visual Studio 2019. When d
 For macOS, Linux and of course also for Windows you can use Jet Brains CLion IDE, which is what I use for the development of the plugin myself. Note that on Windows you should supply the -G "Visual Studio 16 2019" command in the CMake preferences in order to use the Visual Studio generator from CMake.
 
 ## Changelog
+
+0.9.9
+- macOS version is now really built as universal binary for Apple Silicon compatibility. The previous 0.9.8 installer
+  still only contained an Intel build, which was a mistake. Sorry for that!
+- Added a Linux build. It's untested so far, but if you want to try it out, you can download it from the releases page. 
+  Feedback is welcome!
+- Added an unsigned AAX build. It will only load in Pro Tools developer builds for now, so it's excluded from the installer.
+- macOS minimum deployment target is now 10.12 after updating a few dependencies to newer versions.
+- Positioning of the bypass LED and knobs have been slightly improved
 
 0.9.8
 - macOS version is now built as universal binary for native M1 compatibility
