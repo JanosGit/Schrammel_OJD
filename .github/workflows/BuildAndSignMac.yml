@@ -6,10 +6,10 @@ jobs:
 
   build_plugin_mac:
     name: 👷‍♀️ 🍎 Build and codesign plugin for macOS
-    runs-on: macos-11
+    runs-on: macos-26
     steps:
       # Setting up dependencies =============================================================================
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -45,7 +45,7 @@ jobs:
 
       # Codesigning ========================================================================================
       - name: Setup temporary keychain and add application signing certificate
-        uses: apple-actions/import-codesign-certs@v1
+        uses: apple-actions/import-codesign-certs@v7
         with:
           p12-file-base64: ${{ secrets.APPLE_CERTIFICATE_APPLICATION }}
           p12-password: ${{ secrets.APPLE_CERTIFICATE_PW }}
@@ -65,13 +65,13 @@ jobs:
 
       # Upload build artifacts ============================================================================
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v7
         with:
           name: OJD-build-output-mac
           path: ${{ runner.workspace }}/OJD-build-output
           
       - name: Upload installer support files
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v7
         with:
           name: OJD-installer-files-mac
           path: ${{ runner.workspace }}/Schrammel_OJD/Deployment/mac
@@ -80,39 +80,42 @@ jobs:
 
   build_installer_mac:
     name: 📦 🍎 Build, sign and notarize installer for macOS
-    runs-on: macos-11
+    runs-on: macos-26
     if: github.event.pull_request.merged
     needs: build_plugin_mac
     steps:
       - name: Download macOS build artefacts from previous job
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v8
         with:
           name: OJD-build-output-mac
 
       - name: Download macOS installer files
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v8
         with:
           name: OJD-installer-files-mac
 
       - name: Cleanup installer files
-        uses: geekyeggo/delete-artifact@v1
+        uses: geekyeggo/delete-artifact@v6
         with:
           name: OJD-installer-files-mac
 
       - name: Download Packages installer build tool
         run: wget http://s.sudre.free.fr/Software/files/Packages.dmg
 
+      # Mount at a fixed path, the volume name contains the Packages version
       - name: Mount Packages image
-        run: hdiutil attach Packages.dmg
+        run: |
+          mkdir -p "${{ runner.temp }}/Packages"
+          hdiutil attach Packages.dmg -nobrowse -mountpoint "${{ runner.temp }}/Packages"
 
       - name: Install Packages
-        run: sudo installer -pkg /Volumes/Packages\ 1.2.9/Install\ Packages.pkg -target /
+        run: sudo installer -pkg "${{ runner.temp }}/Packages/Install Packages.pkg" -target /
 
       - name: Build installer
         run: packagesbuild Schrammel\ OJD.pkgproj
 
       - name: Setup temporary keychain and add installer signing certificate
-        uses: apple-actions/import-codesign-certs@v1
+        uses: apple-actions/import-codesign-certs@v7
         with:
           p12-file-base64: ${{ secrets.APPLE_CERTIFICATE_INSTALLER }}
           p12-password: ${{ secrets.APPLE_CERTIFICATE_PW }}
@@ -124,13 +127,16 @@ jobs:
         run: productsign -s "${{ secrets.APPLE_DEVELOPER_ID_INSTALLER }}" OJD-installer/Schrammel\ OJD.pkg OJD-installer-signed/Install\ OJD.pkg
 
       - name: Notarize installer
-        run: npx notarize-cli --file OJD-installer-signed/Install\ OJD.pkg --bundle-id io.schrammel.pkg --username ${{ secrets.APPLE_ID }} --password ${{ secrets.APPLE_NOTARIZATION_PW }}
+        run: xcrun notarytool submit "OJD-installer-signed/Install OJD.pkg" --apple-id "${{ secrets.APPLE_ID }}" --password "${{ secrets.APPLE_NOTARIZATION_PW }}" --team-id "${{ secrets.APPLE_TEAM_ID }}" --wait
+
+      - name: Staple notarization ticket to installer
+        run: xcrun stapler staple "OJD-installer-signed/Install OJD.pkg"
 
       - name: Create DMG
         run: hdiutil create Install\ OJD.dmg -fs HFS+ -srcfolder OJD-installer-signed -format UDZO -volname Install\ OJD
 
       - name: Upload DMG
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v7
         with:
           name: OJD-installer-mac
           path: Install\ OJD.dmg
