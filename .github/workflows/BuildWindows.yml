@@ -1,6 +1,9 @@
 name: 👷‍♀️ Build for Windows
 
-on: push
+on:
+  pull_request:
+  push:
+    branches: [master]
 
 jobs:
 
@@ -52,13 +55,13 @@ jobs:
         with:
           name: OJD-installer-files-windows
           path: ${{ runner.workspace }}/Schrammel_OJD/Deployment/windows
-        if: github.event.pull_request.merged
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
 
 
   build_installer_windows:
     name: 📦 📺 Build installer for Windows
     runs-on: windows-2025
-    if: github.event.pull_request.merged
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     needs: build_plugin_windows
     steps:
       - name: Download Windows build artefacts from previous job

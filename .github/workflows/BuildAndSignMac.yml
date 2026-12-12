@@ -1,6 +1,9 @@
 name: 👷‍♀️ Build and codesign for macOS
 
-on: push
+on:
+  pull_request:
+  push:
+    branches: [master]
 
 jobs:
 
@@ -75,13 +78,13 @@ jobs:
         with:
           name: OJD-installer-files-mac
           path: ${{ runner.workspace }}/Schrammel_OJD/Deployment/mac
-        if: github.event.pull_request.merged
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
 
 
   build_installer_mac:
     name: 📦 🍎 Build, sign and notarize installer for macOS
     runs-on: macos-26
-    if: github.event.pull_request.merged
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     needs: build_plugin_mac
     steps:
       - name: Download macOS build artefacts from previous job
