@@ -52,15 +52,15 @@ jobs:
 
       - name: (macOS) Codesign AU plugin
         working-directory: ${{ runner.workspace }}/OJD-build-output/AU
-        run: codesign -s "${{ secrets.APPLE_DEVELOPER_ID_APPLICATION }}" OJD.component --timestamp
+        run: codesign --force -s "${{ secrets.APPLE_DEVELOPER_ID_APPLICATION }}" OJD.component --timestamp
 
       - name: (macOS) Codesign VST3 plugin
         working-directory: ${{ runner.workspace }}/OJD-build-output/VST3
-        run: codesign -s "${{ secrets.APPLE_DEVELOPER_ID_APPLICATION }}" OJD.vst3 --timestamp
+        run: codesign --force -s "${{ secrets.APPLE_DEVELOPER_ID_APPLICATION }}" OJD.vst3 --timestamp
 
       - name: (macOS) Codesign AAX plugin
         working-directory: ${{ runner.workspace }}/OJD-build-output/AAX
-        run: codesign -s "${{ secrets.APPLE_DEVELOPER_ID_APPLICATION }}" OJD.aaxplugin --timestamp
+        run: codesign --force -s "${{ secrets.APPLE_DEVELOPER_ID_APPLICATION }}" OJD.aaxplugin --timestamp
 
 
       # Upload build artifacts ============================================================================
