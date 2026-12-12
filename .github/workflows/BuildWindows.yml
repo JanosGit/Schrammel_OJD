@@ -6,10 +6,10 @@ jobs:
 
   build_plugin_windows:
     name: 👷‍♀️ 📺 Build and codesign plugin for Windows
-    runs-on: windows-2022
+    runs-on: windows-2025
     steps:
       # Setting up dependencies =============================================================================
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
           
@@ -42,13 +42,13 @@ jobs:
 
       # Upload build artifacts ============================================================================
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v7
         with:
           name: OJD-build-output-windows
           path: ${{ runner.workspace }}/OJD-build-output
 
       - name: Upload installer support files
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v7
         with:
           name: OJD-installer-files-windows
           path: ${{ runner.workspace }}/Schrammel_OJD/Deployment/windows
@@ -57,34 +57,34 @@ jobs:
 
   build_installer_windows:
     name: 📦 📺 Build installer for Windows
-    runs-on: windows-latest
+    runs-on: windows-2025
     if: github.event.pull_request.merged
     needs: build_plugin_windows
     steps:
       - name: Download Windows build artefacts from previous job
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v8
         with:
           name: OJD-build-output-windows
 
       - name: Download Windows installer files
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v8
         with:
           name: OJD-installer-files-windows
 
       - name: Cleanup installer files
-        uses: geekyeggo/delete-artifact@v1
+        uses: geekyeggo/delete-artifact@v6
         with:
           name: OJD-installer-files-windows
 
       - name: Download Visual C++ redistributable
-        run: Invoke-WebRequest https://aka.ms/vs/16/release/vc_redist.x64.exe -O vc_redist.x64.exe
+        run: Invoke-WebRequest https://aka.ms/vc14/vc_redist.x64.exe -O vc_redist.x64.exe
         shell: powershell
 
       - name: Build installer
         run: iscc "OJD Installer.iss"
 
       - name: Upload installer
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v7
         with:
           name: OJD-installer-windows
           path: "Output/Install OJD.exe"
