@@ -29,3 +29,35 @@ coordinates) are untouched.
 
 To make a re-export produce this result directly, the knob artboard in the XD project would need to be 110×110
 with the circle centred on it.
+
+### `ledOff.svg`
+
+`ledOn.svg` and `ledOff.svg` are the two states of the bypass LED (`jb::SVGButton`). The LED disc is Ø 47.188 in
+both, but the XD exports have different canvases because the canvas includes each state's filter margin:
+
+| File         | Exported canvas   | Disc centre      |
+|--------------|-------------------|------------------|
+| `ledOn.svg`  | 68.188 × 68.188   | (34.094, 34.094), centred (10.5 glow margin on all sides) |
+| `ledOff.svg` | 60.992 × 60.76    | (30.566, 27.170), ~3.2 above centre (drop shadow margin below) |
+
+`jb::SVGButton` renders each SVG scaled to fit the component bounds individually, so the lit LED was drawn ~11%
+smaller than the unlit one and its position jumped vertically when toggling bypass.
+
+`ledOff.svg` was changed to use the same canvas and origin as `ledOn.svg`, so the disc is centred at
+(34.094, 34.094) in both:
+
+```xml
+<!-- Exported -->
+<svg ... width="60.992" height="60.76" viewBox="0 0 60.992 60.76">
+  <g id="LED_WhiteState" transform="translate(-404.028 -101.424)">
+
+<!-- Modified -->
+<svg ... width="68.188" height="68.188" viewBox="0 0 68.188 68.188">
+  <g id="LED_WhiteState" transform="translate(-400.5 -94.5)">
+```
+
+The shapes and the shadow filters are untouched; the filters use `userSpaceOnUse` coordinates relative to the
+elements they are applied to, which are not affected by the outer translation.
+
+To make a re-export produce this result directly, both LED states in the XD project would need to be exported with
+identical artboards, with the disc at the same position on each.
