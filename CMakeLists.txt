@@ -30,7 +30,13 @@ endif()
 # If we are compiling for Mac OS we want to target OS versions down to 10.9
 if (APPLE)
     set (CMAKE_OSX_DEPLOYMENT_TARGET "10.9" CACHE INTERNAL "")
-    set (CMAKE_OSX_ARCHITECTURES x86_64 arm64)
+
+    # Build universal binaries by default. This has to be a cache variable, a normal variable would be removed
+    # when project() creates the cache entry during the first configure, resulting in a build for the host
+    # architecture only. Pass e.g. -DCMAKE_OSX_ARCHITECTURES=arm64 to override.
+    if (NOT CMAKE_OSX_ARCHITECTURES)
+        set (CMAKE_OSX_ARCHITECTURES x86_64 arm64 CACHE STRING "Architectures to build for" FORCE)
+    endif()
 endif()
 
 project (SCHRAMMEL_OJD VERSION 0.9.8)
