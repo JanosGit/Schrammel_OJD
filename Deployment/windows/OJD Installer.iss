@@ -1,6 +1,6 @@
 [Setup]
 AppName=OJD
-AppVersion=0.9.8
+AppVersion=0.9.9
 DefaultDirName={commoncf64}
 DefaultGroupName=OJD
 OutputBaseFilename="Install OJD" 

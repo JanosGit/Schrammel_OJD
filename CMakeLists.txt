@@ -39,7 +39,7 @@ if (APPLE)
     endif()
 endif()
 
-project (SCHRAMMEL_OJD VERSION 0.9.8)
+project (SCHRAMMEL_OJD VERSION 0.9.9)
 
 # Adding JUCE
 add_subdirectory (Ext/JUCE)
