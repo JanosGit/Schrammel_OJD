@@ -41,17 +41,14 @@ public:
                            float sliderPosProportional,
                            float, float, juce::Slider&) override
     {
-        // The centre of the knob circle in the coordinate system of knob.svg. It's not the centre of
-        // the SVG canvas, so we rotate around this point to make the knob rotate without wobbling
-        static constexpr juce::Point<float> knobCentreInSvg { 55.0f, 56.5f };
-
         auto bounds = getSquareCenteredInRectangle (x, y, width, height);
 
-        auto placement = juce::AffineTransform::scale (bounds.getWidth() / static_cast<float> (knob->getWidth()))
-                                               .translated (bounds.getX(), bounds.getY());
+        // The knob circle fills the knob.svg canvas exactly, so fitting the drawable into the square
+        // bounds and rotating around their centre makes the knob rotate without wobbling
+        auto placement = juce::RectanglePlacement (juce::RectanglePlacement::centred)
+                             .getTransformToFit (knob->getDrawableBounds(), bounds);
 
-        // Drawable::draw applies the drawable's own transform before the one passed in
-        auto centre = knobCentreInSvg.transformedBy (knob->getDrawableTransform().followedBy (placement));
+        auto centre = bounds.getCentre();
 
         auto rotationAngle = (sliderPosProportional - 0.5f) * 1.5f * juce::MathConstants<float>::pi;
 
