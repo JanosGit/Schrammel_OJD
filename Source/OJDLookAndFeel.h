@@ -41,23 +41,21 @@ public:
                            float sliderPosProportional,
                            float, float, juce::Slider&) override
     {
+        // The centre of the knob circle in the coordinate system of knob.svg. It's not the centre of
+        // the SVG canvas, so we rotate around this point to make the knob rotate without wobbling
+        static constexpr juce::Point<float> knobCentreInSvg { 55.0f, 56.5f };
+
         auto bounds = getSquareCenteredInRectangle (x, y, width, height);
-        auto centre = bounds.getCentre();
-        auto shiftX = bounds.getX() - static_cast<float> (x);
-        auto shiftY = bounds.getY() - static_cast<float> (y);
 
-        // The true centre of the knob svgs is slighly off centre, this will correct that issue
-        centre.x += -0.01739130435f * bounds.getWidth();
-        centre.y += -0.00434782608f * bounds.getHeight();
+        auto placement = juce::AffineTransform::scale (bounds.getWidth() / static_cast<float> (knob->getWidth()))
+                                               .translated (bounds.getX(), bounds.getY());
 
-        auto rotationAngle = (sliderPosProportional -0.5f) * 1.5f * juce::MathConstants<float>::pi;
+        // Drawable::draw applies the drawable's own transform before the one passed in
+        auto centre = knobCentreInSvg.transformedBy (knob->getDrawableTransform().followedBy (placement));
 
-        auto transform = juce::AffineTransform::scale (bounds.getWidth() / knob->getWidth())
-                                               .translated (shiftX, shiftY)
-                                               .rotated (rotationAngle, centre.x, centre.y);
-        knob->setTransform (transform);
+        auto rotationAngle = (sliderPosProportional - 0.5f) * 1.5f * juce::MathConstants<float>::pi;
 
-        knob->drawAt (g, static_cast<float> (x), static_cast<float> (y), 1.0f);
+        knob->draw (g, 1.0f, placement.rotated (rotationAngle, centre.x, centre.y));
     }
 
     template <typename T>
