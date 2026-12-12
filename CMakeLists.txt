@@ -143,8 +143,6 @@ add_ojd_version (VST3
 
         VST3_CATEGORIES Fx Distortion)
 
-        target_compile_definitions (OJD-VST3 PRIVATE JUCE_DISPLAY_SPLASH_SCREEN=0)
-
 if (APPLE)
 add_ojd_version (AU
         # A four-character manufacturer id with at least one upper-case character
@@ -153,33 +151,18 @@ add_ojd_version (AU
         PLUGIN_CODE Sojd
 
         AU_MAIN_TYPE kAudioUnitType_Effect)
-        target_compile_definitions (OJD-AU PRIVATE JUCE_DISPLAY_SPLASH_SCREEN=0)
 endif()
 
-if (AAX_SDK_PATH)
+# AAX is available on macOS and Windows. JUCE comes with the AAX SDK, which can be used under the terms of the GPLv3.
+if (APPLE OR WIN32)
+add_ojd_version (AAX
+        # A four-character manufacturer id with at least one upper-case character
+        PLUGIN_MANUFACTURER_CODE Srml
+        # A unique four-character plugin id with at least one upper-case character
+        PLUGIN_CODE Sojd
 
-    if (WIN32)
-        # Extra escaping is needed to not mess up the macro inside the AAX wrapper with the path created by the
-        # GitHub Actions runner
-        string (REPLACE "\\" "\\\\" AAX_SDK_PATH ${AAX_SDK_PATH})
-    endif()
-
-    juce_set_aax_sdk_path ("${AAX_SDK_PATH}")
-    add_ojd_version (AAX
-            # A four-character manufacturer id with at least one upper-case character
-            PLUGIN_MANUFACTURER_CODE Srml
-            # A unique four-character plugin id with at least one upper-case character
-            PLUGIN_CODE Sojd
-
-            AAX_IDENTIFIER io.schrammel.ojd
-            AAX_CATEGORY AAX_ePlugInCategory_Harmonic)
-
-    set_target_properties(OJD-AAX_AAX PROPERTIES OSX_ARCHITECTURES x86_64)
-    
-    target_compile_definitions (OJD-AAX
-        PRIVATE
-            JUCE_DISPLAY_SPLASH_SCREEN=1
-            _CRT_SECURE_NO_WARNINGS=1)
+        AAX_IDENTIFIER io.schrammel.ojd
+        AAX_CATEGORY AAX_ePlugInCategory_Harmonic)
 endif()
 
 add_library (OJD-ALL_FORMATS INTERFACE)

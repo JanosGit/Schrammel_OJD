@@ -13,19 +13,11 @@ jobs:
         with:
           submodules: recursive
           
-      - name: Fetch AAX SDK from private repository
-        run: gh release download --repo JanosGit/AAX_SDK 2.4.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.AAX_LIBRARY_REPOSITORY_TOKEN }}
 
-      - name: Unzip AAX SDK
-        run: tar -xf AAX-SDK-windows.zip
-        
-        
       # CMake configuration ================================================================================
       - name: Configure CMake
         working-directory: ${{ runner.workspace }}
-        run: cmake -S Schrammel_OJD -B ${{ runner.workspace }}/build -DCOPY_PLUGIN_AFTER_BUILD=FALSE -DAAX_SDK_PATH=AAX-SDK-windows
+        run: cmake -S Schrammel_OJD -B ${{ runner.workspace }}/build -DCOPY_PLUGIN_AFTER_BUILD=FALSE
 
 
       # Build ==============================================================================================
