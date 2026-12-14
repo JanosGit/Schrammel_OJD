@@ -46,7 +46,7 @@ public:
     void resized() override
     {
         // All rasterized items should be rendered at a higher scale.
-        auto scale = juce::Desktop::getInstance().getDisplays().getDisplayForPoint (getBounds().getCentre())->scale;
+        auto scale = juce::Desktop::getInstance().getDisplays().getDisplayForPoint (getBounds().getCentre().toFloat())->scale;
 
         constexpr auto insetFactor = 0.9f;
         auto newImageBounds = getLocalBounds().toFloat() * scale * insetFactor;
@@ -103,13 +103,13 @@ private:
 
             g.reduceClipRegion (mask);
 
-            auto shadowBounds = (getLocalBounds().toFloat() * 1.9f).translated (getWidth() * -0.46f, getHeight() * -0.6f);
+            auto shadowBounds = (getLocalBounds().toFloat() * 1.9f).translated (static_cast<float> (getWidth()) * -0.46f, static_cast<float> (getHeight()) * -0.6f);
             g.drawImage (shadow, shadowBounds, juce::RectanglePlacement::centred);
 
             g.drawImage (bgImage, bgBounds, juce::RectanglePlacement::centred);
         }
 
-        const auto& bounds = getToggleState() ? knobBounds.translated (getWidth() * 0.43f, 0.0f) : knobBounds;
+        const auto& bounds = getToggleState() ? knobBounds.translated (static_cast<float> (getWidth()) * 0.43f, 0.0f) : knobBounds;
         g.drawImage (knobImage, bounds, juce::RectanglePlacement::centred);
     }
 
