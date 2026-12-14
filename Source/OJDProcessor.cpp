@@ -145,7 +145,7 @@ void OJDAudioProcessor::updateParametersForProcessorChain()
 void OJDAudioProcessor::recalculateFilters()
 {
     const auto sr = getSampleRate();
-    if (sr == 0.0)
+    if (juce::exactlyEqual (sr, 0.0))
         return;
 
     const auto mode            = OJDParameters::Switches::HpLp::getModeFromRaw(rawValueHpLp);

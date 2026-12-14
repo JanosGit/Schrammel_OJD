@@ -44,6 +44,9 @@ public:
 
     void processBlock (juce::dsp::AudioBlock<float>& block) override;
 
+    // Keep the buffer based processBlock overloads of the base classes visible
+    using juce::AudioProcessor::processBlock;
+
     void parameterChanged (const juce::String &parameterID, float newValue) override;
 
     juce::AudioProcessorEditor* createEditor() override;
