@@ -20,7 +20,7 @@ jobs:
       # CMake configuration ================================================================================
       - name: Configure CMake
         working-directory: ${{ runner.workspace }}
-        run: cmake -S Schrammel_OJD -B ${{ runner.workspace }}/build -DCOPY_PLUGIN_AFTER_BUILD=FALSE
+        run: cmake -S Schrammel_OJD -B ${{ runner.workspace }}/build -DCOPY_PLUGIN_AFTER_BUILD=FALSE -DOJD_WARNINGS_AS_ERRORS=ON
 
 
       # Build ==============================================================================================

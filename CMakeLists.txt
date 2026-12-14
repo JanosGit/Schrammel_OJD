@@ -57,6 +57,10 @@ if (NOT DEFINED COPY_PLUGIN_AFTER_BUILD)
     set (COPY_PLUGIN_AFTER_BUILD TRUE)
 endif()
 
+# Enabled in CI to keep the build free of warnings. Off by default so that local builds with other compiler
+# versions are not broken by new warnings.
+option (OJD_WARNINGS_AS_ERRORS "Treat compiler warnings in the OJD plugin targets as errors" OFF)
+
 function (add_ojd_version format)
 
 # Add the plugin target itself
@@ -72,6 +76,10 @@ juce_add_plugin (OJD-${format}
 
 # We want to compile the plugin with C++14
 target_compile_features (OJD-${format} PRIVATE cxx_std_14)
+
+if (OJD_WARNINGS_AS_ERRORS)
+    target_compile_options (OJD-${format} PRIVATE $<IF:$<CXX_COMPILER_ID:MSVC>,/WX,-Werror>)
+endif()
 
 # Gather some info regarding our git commit to inject them into a header file.
 jb_add_git_version_info (OJD-${format})
