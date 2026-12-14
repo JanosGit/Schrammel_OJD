@@ -75,7 +75,7 @@ void OJDAudioProcessorEditor::constrainedResized()
     {
         auto messageBounds = contentBounds.reduced (proportionOfHeight (0.05f));
 
-        messageEditor.applyFontToAllText(getHeight() * 0.025f);
+        messageEditor.applyFontToAllText (juce::FontOptions (static_cast<float> (getHeight()) * 0.025f));
         messageEditor.setBounds (messageBounds.removeFromTop (proportionOfHeight (0.8f)));
 
         messageBounds.removeFromTop (proportionOfHeight (0.01f));
@@ -94,7 +94,7 @@ void OJDAudioProcessorEditor::constrainedResized()
 void OJDAudioProcessorEditor::checkBounds (juce::Rectangle<int>& bounds, const juce::Rectangle<int>&, const juce::Rectangle<int>&, bool, bool, bool, bool)
 {
     auto contentHeight = juce::jmax (contentMinHeight, bounds.getHeight() - presetManagerComponentHeight);
-    auto contentWidth  = juce::jmax (contentMinWidth, juce::roundToInt (contentHeight * contentAspectRatio));
+    auto contentWidth  = juce::jmax (contentMinWidth, juce::roundToInt (static_cast<float> (contentHeight) * contentAspectRatio));
 
     bounds.setSize (contentWidth, contentHeight + presetManagerComponentHeight);
 }

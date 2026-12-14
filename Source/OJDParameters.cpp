@@ -48,7 +48,7 @@ float OJDParameters::Sliders::Volume::dBValueFromRawValue (const std::atomic<flo
 }
 
 //================ String <-> value conversion =========================================================================
-juce::String stringWithMaxLength (juce::String&& s, int maximumStringLength)
+static juce::String stringWithMaxLength (juce::String&& s, int maximumStringLength)
 {
     return maximumStringLength > 0 ? s.substring (0, maximumStringLength) : s;
 }
@@ -91,10 +91,11 @@ juce::AudioProcessorValueTreeState::ParameterLayout OJDParameters::createParamet
 #define MAKE_ROTARY_PARAMETER(Name, defaultValue) \
     std::make_unique<juce::AudioParameterFloat> (Sliders::Name::id, #Name, Sliders::displayRange, defaultValue)
 
-#define MAKE_SWITCH_PARAMETER(Name, displayName)                                             \
-    std::make_unique<juce::AudioParameterBool>  (Switches::Name::id, displayName, false, "", \
-                                                 Switches::Name::stringFromBoolConversion,   \
-                                                 Switches::Name::boolFromStringConversion)
+#define MAKE_SWITCH_PARAMETER(Name, displayName)                                                                            \
+    std::make_unique<juce::AudioParameterBool> (Switches::Name::id, displayName, false,                                     \
+                                                juce::AudioParameterBoolAttributes()                                        \
+                                                    .withStringFromValueFunction (Switches::Name::stringFromBoolConversion) \
+                                                    .withValueFromStringFunction (Switches::Name::boolFromStringConversion))
 
     return juce::AudioProcessorValueTreeState::ParameterLayout (
     {

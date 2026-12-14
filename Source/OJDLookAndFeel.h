@@ -77,10 +77,10 @@ public:
         g.setColour (juce::Colours::white);
         g.drawRect  (bounds);
 
-        juce::Rectangle<int> arrowZone (width - 20, 0, 15, height);
+        auto arrowZone = juce::Rectangle<int> (width - 20, 0, 15, height).toFloat();
         juce::Path path;
         path.startNewSubPath (arrowZone.getX() + 3.0f, arrowZone.getCentreY() - 2.0f);
-        path.lineTo (static_cast<float> (arrowZone.getCentreX()), arrowZone.getCentreY() + 3.0f);
+        path.lineTo (arrowZone.getCentreX(), arrowZone.getCentreY() + 3.0f);
         path.lineTo (arrowZone.getRight() - 3.0f, arrowZone.getCentreY() - 2.0f);
 
         g.setColour (box.findColour (juce::ComboBox::arrowColourId).withAlpha ((box.isEnabled() ? 0.9f : 0.2f)));
