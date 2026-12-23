@@ -22,6 +22,14 @@ The plugin is currently in a late, mostly stable beta phase. To download the lat
 
 The OJD is currently available for Mac OS and Windows as VST3 and AU (Mac OS only) plugin. An AAX version is built from source as well, using the AAX SDK that comes with JUCE.
 
+## Code signing policy
+Free code signing for the Windows version provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [Janos Buttgereit](https://github.com/JanosGit)
+- Approvers: [Janos Buttgereit](https://github.com/JanosGit)
+
+**Privacy:** When the plugin is loaded, it requests a small file from schrammel.io to check for update announcements and other news. The plugin does not add any personal or usage data to this request, but as with any web request, the server sees your IP address. Besides that, the plugin does not transfer any information to other networked systems.
+
 ## Thank goes out to...
 1. My long time good friend and band mate [Henning Oskamp](http://www.henningoskamp.de) for his incredible work on the user interface and website design. The plugin would not look half as good if I had tried designing it ❤️
 2. My employer [sonible](https://www.sonible.com) for supporting me to work on open source projects beneath my job and for promoting this project through a [blog article](https://www.sonible.com/blog/ojd-open-source-plugin/)
