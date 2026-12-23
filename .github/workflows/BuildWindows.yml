@@ -8,14 +8,25 @@ on:
 jobs:
 
   build_plugin_windows:
-    name: 👷‍♀️ 📺 Build and codesign plugin for Windows
+    name: 👷‍♀️ 📺 Build plugin for Windows
     runs-on: windows-2025
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      unsigned-artifact-id: ${{ steps.upload-unsigned-plugin.outputs.artifact-id }}
     steps:
       # Setting up dependencies =============================================================================
       - uses: actions/checkout@v7
         with:
           submodules: recursive
-          
+
+      # SignPath only signs binaries whose product version matches the version passed with the signing request
+      - name: Read version from CMakeLists.txt
+        id: version
+        run: |
+          $match = Select-String -Path CMakeLists.txt -Pattern '^project \(SCHRAMMEL_OJD VERSION ([0-9.]+)\)'
+          if (-not $match) { throw 'Could not find the project version in CMakeLists.txt' }
+          "version=$($match.Matches[0].Groups[1].Value)" >> $env:GITHUB_OUTPUT
+
 
       # CMake configuration ================================================================================
       - name: Configure CMake
@@ -44,50 +55,100 @@ jobs:
 
 
       # Upload build artifacts ============================================================================
-      - name: Upload build artifacts
+      - name: Upload unsigned build artifacts
+        id: upload-unsigned-plugin
         uses: actions/upload-artifact@v7
         with:
-          name: OJD-build-output-windows
+          name: OJD-build-output-windows-unsigned
           path: ${{ runner.workspace }}/OJD-build-output
 
-      - name: Upload installer support files
+
+  # Pushes to master are signed with the release certificate. Each of the two signing requests has to be approved
+  # manually in SignPath while this job is waiting. If a request times out, the failed job can simply be re-run.
+  # Pull requests are signed with the test certificate, except for those from forks, which have no access to secrets.
+  build_installer_windows:
+    name: 📦 📺 Codesign plugin, build and codesign installer for Windows
+    runs-on: windows-2025
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/master') ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       vars.SIGNPATH_ORGANIZATION_ID != '')
+    needs: build_plugin_windows
+    env:
+      SIGNING_POLICY: ${{ github.event_name == 'push' && 'release-signing' || 'test-signing' }}
+      ARTIFACT_SUFFIX: ${{ github.event_name == 'push' && 'signed' || 'test-signed' }}
+    steps:
+      - uses: actions/checkout@v7
+
+
+      # Codesign plugin ====================================================================================
+      - name: Codesign plugin binaries
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ env.SIGNING_POLICY }}
+          artifact-configuration-slug: plugin
+          github-artifact-id: ${{ needs.build_plugin_windows.outputs.unsigned-artifact-id }}
+          parameters: |
+            version: "${{ needs.build_plugin_windows.outputs.version }}"
+          wait-for-completion-timeout-in-seconds: 9000
+          # The installer script expects the VST3 folder right next to it
+          output-artifact-directory: Deployment/windows
+
+      - name: Upload signed build artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: OJD-installer-files-windows
-          path: ${{ runner.workspace }}/Schrammel_OJD/Deployment/windows
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+          name: OJD-build-output-windows-${{ env.ARTIFACT_SUFFIX }}
+          path: |
+            Deployment/windows/VST3
+            Deployment/windows/AAX
+          if-no-files-found: error
+          overwrite: true
 
 
-  build_installer_windows:
-    name: 📦 📺 Build installer for Windows
-    runs-on: windows-2025
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: build_plugin_windows
-    steps:
-      - name: Download Windows build artefacts from previous job
-        uses: actions/download-artifact@v8
-        with:
-          name: OJD-build-output-windows
-
-      - name: Download Windows installer files
-        uses: actions/download-artifact@v8
-        with:
-          name: OJD-installer-files-windows
-
-      - name: Cleanup installer files
-        uses: geekyeggo/delete-artifact@v6
-        with:
-          name: OJD-installer-files-windows
-
+      # Build installer ====================================================================================
       - name: Download Visual C++ redistributable
+        working-directory: Deployment/windows
         run: Invoke-WebRequest https://aka.ms/vc14/vc_redist.x64.exe -O vc_redist.x64.exe
         shell: powershell
 
       - name: Build installer
-        run: iscc "OJD Installer.iss"
+        working-directory: Deployment/windows
+        run: iscc "/DOJDVersion=${{ needs.build_plugin_windows.outputs.version }}" "OJD Installer.iss"
 
-      - name: Upload installer
+      - name: Upload unsigned installer
+        id: upload-unsigned-installer
         uses: actions/upload-artifact@v7
         with:
-          name: OJD-installer-windows
-          path: "Output/Install OJD.exe"
+          name: OJD-installer-windows-unsigned
+          path: "Deployment/windows/Output/Install OJD.exe"
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+
+      # Codesign installer =================================================================================
+      - name: Codesign installer
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ env.SIGNING_POLICY }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.upload-unsigned-installer.outputs.artifact-id }}
+          parameters: |
+            version: "${{ needs.build_plugin_windows.outputs.version }}"
+          wait-for-completion-timeout-in-seconds: 9000
+          output-artifact-directory: OJD-installer-signed
+
+      - name: Upload signed installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: OJD-installer-windows-${{ env.ARTIFACT_SUFFIX }}
+          path: "OJD-installer-signed/Install OJD.exe"
+          if-no-files-found: error
+          overwrite: true
