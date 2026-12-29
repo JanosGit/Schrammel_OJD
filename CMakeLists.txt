@@ -78,6 +78,15 @@ endif()
 # versions are not broken by new warnings.
 option (OJD_WARNINGS_AS_ERRORS "Treat compiler warnings in the OJD plugin targets as errors" OFF)
 
+# JUCE's WebView2 code contains an && within || without parentheses. That's correct, but clang warns about it, and JUCE
+# modules are compiled with the warning flags of the plugin targets. This can be removed once it's fixed in JUCE, see
+# https://forum.juce.com/t/wlogical-op-parentheses-warning-in-juce-webbrowsercomponent-windows-cpp-when-building-with-clang-cl/70276
+if (WIN32 AND OJD_WEB_UI)
+    set_source_files_properties (${CMAKE_CURRENT_SOURCE_DIR}/Ext/JUCE/modules/juce_gui_extra/juce_gui_extra.cpp
+        PROPERTIES
+            COMPILE_OPTIONS "$<$<CXX_COMPILER_ID:Clang>:-Wno-logical-op-parentheses>")
+endif()
+
 function (add_ojd_version format)
 
 # The web UI needs the platform's web view: WebKit on Linux (in a subprocess), WebView2 on Windows, linked
