@@ -50,7 +50,9 @@ set (WEBUI_OUTPUT_FILES
     ${WEBUI_OUTPUT_DIR}/index.html
     ${WEBUI_OUTPUT_DIR}/assets/index.js
     ${WEBUI_OUTPUT_DIR}/assets/index.css
-    ${WEBUI_OUTPUT_DIR}/assets/SourceCodePro-Regular.ttf)
+    ${WEBUI_OUTPUT_DIR}/assets/SourceCodePro-Regular.ttf
+    ${WEBUI_OUTPUT_DIR}/assets/backside.svg
+    ${WEBUI_OUTPUT_DIR}/assets/settings-option.svg)
 
 file (GLOB_RECURSE WEBUI_SOURCES CONFIGURE_DEPENDS ${WEBUI_DIR}/src/*)
 
@@ -62,6 +64,8 @@ add_custom_command (OUTPUT ${WEBUI_OUTPUT_FILES}
         ${WEBUI_DIR}/vite.config.ts
         ${WEBUI_DIR}/tsconfig.json
         ${WEBUI_DIR}/../BinaryResources/Fonts/SourceCodePro-Regular.ttf
+        ${WEBUI_DIR}/../BinaryResources/Graphics/backside.svg
+        ${WEBUI_DIR}/../BinaryResources/Graphics/grommet-icons/settings-option.svg
         ${WEBUI_SOURCES}
     WORKING_DIRECTORY ${WEBUI_DIR}
     COMMENT "Building the web UI"

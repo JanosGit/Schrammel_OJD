@@ -59,6 +59,23 @@ private:
 
     static juce::String getWebUIRoot();
 
+    /** The version info shown on the settings page */
+    static juce::var getPluginInfo();
+
+    /**
+     * The native function 'getMessageOfTheDay'. The page calls it once it's ready to show a message. Calling the
+     * completion resolves the Promise the page is waiting for.
+     */
+    void requestMessageOfTheDay (juce::WebBrowserComponent::NativeFunctionCompletion completion);
+    void pollMessageOfTheDay();
+
+    OJDAudioProcessor& ojdProcessor;
+
+    // The server might not have answered yet when the page asks for the message, so poll for a moment
+    juce::TimedCallback messageTimer { [this] { pollMessageOfTheDay(); } };
+    juce::WebBrowserComponent::NativeFunctionCompletion messageCompletion;
+    int numMessagePollsLeft = 0;
+
     // The relays have to be declared before the web view: it keeps references to them, so they must be created
     // before and destroyed after it. Members are destroyed in reverse order of declaration.
     juce::WebSliderRelay       driveRelay  { "drive" };

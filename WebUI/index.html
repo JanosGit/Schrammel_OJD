@@ -5,9 +5,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>OJD</title>
   </head>
-  <body class="loading">
-    <!-- main.ts inserts the pedal SVG in here -->
-    <main id="pedal"></main>
+  <!-- data-view is the visible view: pedal, settings or message. See Views.ts. -->
+  <body class="loading" data-view="pedal">
+    <section id="message">
+      <div id="message-scroller"><p id="message-text"></p></div>
+      <div id="message-buttons">
+        <button id="message-ok" type="button">OK</button>
+        <a id="message-link">Learn more</a>
+      </div>
+    </section>
+
+    <!-- The pedal as a 3D box: the front, the back (the settings page) and the edge, which PedalEdge.ts adds -->
+    <div id="pedal-scene">
+      <div id="pedal-body">
+        <!-- main.ts inserts the pedal SVG in here -->
+        <main id="pedal"></main>
+
+        <section id="settings-page">
+          <img id="backside" alt="" />
+          <div id="plugin-info">
+            <div>Version: <span id="info-version"></span></div>
+            <div>Git Commit: <span id="info-commit"></span></div>
+            <div id="info-branch-line">Branch: <span id="info-branch"></span></div>
+            <div>Build date: <span id="info-build-date"></span></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <button id="settings-button" type="button" aria-label="Settings"><img id="settings-icon" alt="" /></button>
     <div id="value-popup" hidden></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

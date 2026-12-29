@@ -13,6 +13,11 @@
 :root {
   --switch-duration: 140ms;
   --led-duration: 180ms;
+  --view-duration: 250ms;
+  --flip-duration: 700ms;
+
+  /* Text, buttons and the settings icon on the background */
+  --foreground: white;
 }
 
 html,
@@ -38,10 +43,141 @@ body {
   font-family: 'Source Code Pro', ui-monospace, Menlo, Consolas, monospace;
 }
 
-/* Like the pedal component in the JUCE editor: 85 % of the window, centred */
+/*
+ * The pedal is a box in 3D space that can be flipped around. There are three nested elements:
+ * - #pedal-scene is the camera: perspective is its distance, things closer to it appear larger.
+ * - #pedal-body is the box. Rotating it rotates everything in it, as preserve-3d keeps its children in 3D.
+ * - #pedal (front), #settings-page (back) and .pedal-edge are the flat faces the box is made of. The two .jack elements
+ *   are attached to its sides.
+ *
+ * As in the JUCE editor, the pedal has 85 % of the window's height, but never gets wider than 85 % of its width.
+ */
+#pedal-scene {
+  --pedal-height: min(85vh, calc(85vw * 804 / 437));
+
+  /* The size of one unit of the SVG graphics */
+  --unit: calc(var(--pedal-height) / 804);
+  --depth: calc(var(--unit) * 165);
+
+  width: calc(var(--unit) * 437);
+  height: var(--pedal-height);
+  perspective: 250vh;
+  transform: translateX(0);
+  transition: transform var(--view-duration) ease-in-out;
+}
+
+/* Moved back by half the depth, so that the face at the front is at z = 0 and appears in its original size */
+#pedal-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--depth) / -2)) rotateY(0deg);
+  transition: transform var(--flip-duration) ease-in-out;
+}
+
+body[data-view='settings'] #pedal-body {
+  transform: translateZ(calc(var(--depth) / -2)) rotateY(180deg);
+}
+
+/* Front and back are only visible from outside, not through the box */
+#pedal,
+#settings-page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
 #pedal {
-  width: 85vw;
-  height: 85vh;
+  transform: translateZ(calc(var(--depth) / 2));
+}
+
+#settings-page {
+  transform: rotateY(180deg) translateZ(calc(var(--depth) / 2));
+}
+
+/* A strip of the edge, see PedalEdge.ts. rotateY(90deg) makes it stand upright, so its width becomes the depth. */
+.pedal-edge {
+  position: absolute;
+  left: calc(50% - var(--depth) / 2);
+  top: calc(50% - var(--unit) * var(--length) / 2);
+  width: var(--depth);
+  height: calc(var(--unit) * var(--length));
+  background: linear-gradient(to right, #d9d6bd, #efecd3 15%, #efecd3 85%, #d9d6bd);
+  transform: translate(calc(var(--unit) * var(--x)), calc(var(--unit) * var(--y))) rotateZ(var(--angle)) rotateY(90deg);
+}
+
+/* The jacks, see Jacks.ts. This is a point in the middle of the pedal's side, all the parts are positioned around it. */
+.jack {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  transform: translate(calc(var(--unit) * var(--x)), calc(var(--unit) * var(--y)));
+}
+
+.jack.left {
+  transform: translate(calc(var(--unit) * var(--x)), calc(var(--unit) * var(--y))) rotateY(180deg);
+}
+
+/*
+ * One strip of a round part. Read the transform from left to right: go to the right along the jack, turn around its
+ * axis, go outwards by the radius, and for a cone, tilt the strip. --taper makes the outer end of a cone's strip smaller.
+ */
+.jack-strip {
+  --w: calc(var(--unit) * var(--width));
+  --h: calc(var(--unit) * var(--height));
+
+  position: absolute;
+  left: calc(var(--w) / -2);
+  top: calc(var(--h) / -2);
+  width: var(--w);
+  height: var(--h);
+  transform: translateX(calc(var(--unit) * var(--distance))) rotateX(var(--angle))
+    translateZ(calc(var(--unit) * var(--radius))) rotateY(var(--tilt));
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  clip-path: polygon(
+    0 0,
+    100% calc(50% - 50% * var(--taper)),
+    100% calc(50% + 50% * var(--taper)),
+    0 100%
+  );
+}
+
+/* A disc facing outwards */
+.jack-disc {
+  --size: calc(var(--unit) * var(--radius) * 2);
+
+  position: absolute;
+  left: calc(var(--size) / -2);
+  top: calc(var(--size) / -2);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #2b2b28;
+  transform: translateX(calc(var(--unit) * var(--distance))) rotateY(90deg);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/*
+ * The end of the jack with the hole for the plug, from the inside out: the dark hole, its inner wall, which catches some
+ * light at the bottom, a metal rim and the plastic around it
+ */
+.jack-socket {
+  background:
+    radial-gradient(circle at 50% 46%, #050505 27%, transparent 33%),
+    radial-gradient(closest-side, transparent 69%, #a3a39d 71%, #85857f 78%, #2b2b28 81%, #3d3d39),
+    linear-gradient(#0a0a09 40%, #4a4a45 85%);
 }
 
 #pedal svg {
@@ -148,4 +284,136 @@ body.loading * {
   height: calc(var(--arrow-length) - 2px);
   bottom: calc(100% - 1px);
   background: var(--bubble-background);
+}
+
+/*
+ * Views: body[data-view=…] is set by showView() in Views.ts. For the settings, the pedal flips to its backside (see
+ * #pedal-body). For a message, it moves to the right, so that only its left side is visible, and the message fades in.
+ */
+body[data-view='message'] #pedal-scene {
+  transform: translateX(80vw);
+}
+
+body:not([data-view='pedal']) #pedal,
+body:not([data-view='settings']) #settings-page {
+  pointer-events: none;
+}
+
+/* visibility: hidden also makes the hidden message unreachable for the mouse and the keyboard */
+#message {
+  position: absolute;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--view-duration) ease-in-out,
+    visibility var(--view-duration);
+}
+
+body[data-view='message'] #message {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* The settings button. Its icon is centred in the space to the right of the pedal, like in the JUCE editor. */
+#settings-button {
+  position: absolute;
+  left: 90vw;
+  top: 4vh;
+  width: 8vw;
+  height: 8vw;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+/* A message has to be dismissed with its OK button first */
+body[data-view='message'] #settings-button {
+  visibility: hidden;
+}
+
+#settings-button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The settings page: the backside of the pedal */
+#backside {
+  width: 100%;
+  height: 100%;
+}
+
+#plugin-info {
+  position: absolute;
+  left: 17.5%;
+  top: 74%;
+  width: 70%;
+  color: white;
+  font-size: 1.4vh;
+  line-height: 1.7;
+
+  /* Unlike the rest of the UI, this text can be selected, to copy it into a bug report */
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#plugin-info > div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The message */
+#message {
+  left: 5vh;
+  top: 5vh;
+  width: calc(100vw - 10vh);
+  height: 90vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--foreground);
+}
+
+/* Centres the text vertically if it fits and scrolls if it doesn't */
+#message-scroller {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+}
+
+#message-text {
+  margin: auto;
+  font-size: 2vh;
+  line-height: 1.26;
+  text-align: center;
+
+  /* Keep the line breaks of the text, which HTML would otherwise treat like spaces */
+  white-space: pre-line;
+}
+
+#message-buttons {
+  display: flex;
+  padding-top: 1vh;
+}
+
+#message-buttons > * {
+  flex: 1;
+  margin: 1vh;
+  padding: 0;
+  height: 6vh;
+  box-sizing: border-box;
+  border: 1px solid var(--foreground);
+  background: none;
+  color: var(--foreground);
+  font: 13px/calc(6vh - 2px) 'Source Code Pro', monospace;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* The display rules above would otherwise win over the hidden attribute */
+[hidden] {
+  display: none !important;
 }

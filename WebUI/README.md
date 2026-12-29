@@ -19,10 +19,12 @@ build, so you don't need to run them yourself.
 | `index.html`                             | The editor's component tree, before any child is added     |
 | `src/main.ts`                            | The editor's constructor: creates and connects the controls |
 | `src/controls/RotaryKnob.ts` etc.        | Component classes                                          |
+| `src/Views.ts`                           | The `ActiveView` enum: pedal, settings page or message     |
 | `src/style.css`                          | LookAndFeel, including animations between states           |
 | `getSliderState("drive")`                | The web end of `juce::WebSliderRelay driveRelay { "drive" }` |
 | `valueChangedEvent.addListener (...)`    | `AudioProcessorParameter::Listener`                        |
 | `sliderDragStarted` / `sliderDragEnded`  | `beginChangeGesture` / `endChangeGesture`                  |
+| `getNativeFunction("â€¦")` returns a Promise | Calls a C++ function, the result arrives like a `std::future` |
 | `npm run dev` (Vite dev server)          | Hot reloading: saving a file updates the open UI           |
 
 On the C++ side, each parameter has a relay (`WebSliderRelay`, `WebToggleButtonRelay`) whose name matches the
@@ -38,9 +40,22 @@ the page, so code can address its layers by id (`Poti_Drive`, `Knopf_Bypass`, â€
   backgrounds from the design.
 - **The LED** crossfades from the unlit to the lit state.
 
+The pedal is a box made of flat elements in 3D space, which flips around to show its backside. This only uses CSS 3D
+transforms, there's no 3D model: `pedal.svg` is the front, `backside.svg` the back, and `src/PedalEdge.ts` builds the
+edge from narrow strips along the rounded outline. `src/Jacks.ts` builds the jacks on the sides the same way. They replace
+the ones drawn in `pedal.svg`, which would only be visible from the front.
+
+The settings page and the message of the day get their content from C++ in two different ways:
+
+- **Settings page** (`src/SettingsPage.ts`), shown on the backside of the pedal: the version info never changes, so `OJDWebEditor` passes it along when the
+  page loads, through `withInitialisationData`.
+- **Message of the day** (`src/MessageOfTheDay.ts`): the server's answer can arrive later, so the page calls the native
+  function `getMessageOfTheDay` and waits for the result. `Source/OJDMessageOfTheDay.cpp` decides which message to show.
+
 ## Building for the plugin
 
-Vite writes `index.html`, `assets/index.js` and `assets/index.css`. The names are fixed in `vite.config.ts`
+Vite writes `index.html`, `assets/index.js`, `assets/index.css` and the fonts and images used by the page, some of which
+come from `BinaryResources`. The names are fixed in `vite.config.ts`
 because `CMakeLists.txt` embeds exactly these files into the binary data target `OJDWebUIData`. The editor serves
 them to the web view through `WebBrowserComponent::Options::withResourceProvider`.
 

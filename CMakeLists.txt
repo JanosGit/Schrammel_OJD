@@ -119,6 +119,7 @@ target_sources (OJD-${format}
     PRIVATE
         Source/OJDPedalComponent.cpp
         Source/OJDAudioProcessorEditor.cpp
+        Source/OJDMessageOfTheDay.cpp
         Source/OJDProcessor.cpp
         Source/OJDParameters.cpp)
 
