@@ -5,6 +5,10 @@ import { Led } from './controls/Led';
 import { showControlHighlights, trackControlParameterIndex } from './controls/ParameterIndex';
 import { RotaryKnob } from './controls/RotaryKnob';
 import { SlideSwitch } from './controls/SlideSwitch';
+import { createJacks } from './Jacks';
+import { showMessageOfTheDay } from './MessageOfTheDay';
+import { createPedalEdge } from './PedalEdge';
+import { setupSettingsPage } from './SettingsPage';
 import './style.css';
 
 /**
@@ -94,6 +98,17 @@ svg.removeAttribute('height');
 
 prepareSwitches();
 createControls();
+
+// The jacks have to be visible from all sides when the pedal flips, so 3D ones replace those drawn in the SVG
+element('KLINKE').remove();
+element('Pedal_Housing__KLINKE').remove();
+
+const pedalBody = document.getElementById('pedal-body')!;
+createPedalEdge(pedalBody);
+createJacks(pedalBody);
+
+setupSettingsPage();
+void showMessageOfTheDay();
 
 // Browsers only load a font when some visible text needs it. Load it now, so the first value popup already has it.
 void document.fonts.load("12px 'Source Code Pro'");

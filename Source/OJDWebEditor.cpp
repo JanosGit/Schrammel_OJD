@@ -20,6 +20,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
  */
 
 #include "OJDWebEditor.h"
+#include "OJDMessageOfTheDay.h"
 #include <WebUIData.h>
 
 //==============================================================================
@@ -44,6 +45,7 @@ static juce::RangedAudioParameter& getParameter (OJDAudioProcessor& proc, const 
 //==============================================================================
 OJDWebEditor::OJDWebEditor (OJDAudioProcessor& proc)
   : jb::PluginEditorBase<contentMinWidth, overallMinHeight> (proc, IsResizable::Yes, UseConstrainer::Yes),
+    ojdProcessor (proc),
     webView (juce::WebBrowserComponent::Options()
                  .withBackend (juce::WebBrowserComponent::Options::Backend::webview2)
                  .withWinWebView2Options (getWebView2Options())
@@ -54,6 +56,8 @@ OJDWebEditor::OJDWebEditor (OJDAudioProcessor& proc)
                  .withOptionsFrom (hpLpRelay)
                  .withOptionsFrom (bypassRelay)
                  .withOptionsFrom (controlParameterIndexReceiver)
+                 .withInitialisationData ("pluginInfo", getPluginInfo())
+                 .withNativeFunction ("getMessageOfTheDay", [this] (const auto&, auto completion) { requestMessageOfTheDay (std::move (completion)); })
                  .withResourceProvider ([] (const auto& url) { return getResource (url); })),
     driveAttachment  (getParameter (proc, OJDParameters::Sliders::Drive::id),    driveRelay,  &proc.undoManager),
     toneAttachment   (getParameter (proc, OJDParameters::Sliders::Tone::id),     toneRelay,   &proc.undoManager),
@@ -129,6 +133,44 @@ juce::String OJDWebEditor::getWebUIRoot()
    #else
     return juce::WebBrowserComponent::getResourceProviderRoot();
    #endif
+}
+
+juce::var OJDWebEditor::getPluginInfo()
+{
+    auto* info = new juce::DynamicObject();
+    info->setProperty ("version",   JucePlugin_VersionString);
+    info->setProperty ("commit",    juce::String (ProjectInfo::Git::commit));
+    info->setProperty ("branch",    juce::String (ProjectInfo::Git::branch));
+    info->setProperty ("buildDate", juce::Time::getCompilationDate().toString (true, true, false));
+    return juce::var (info);
+}
+
+void OJDWebEditor::requestMessageOfTheDay (juce::WebBrowserComponent::NativeFunctionCompletion completion)
+{
+    messageCompletion = std::move (completion);
+    numMessagePollsLeft = 10;
+    messageTimer.startTimer (100);
+}
+
+void OJDWebEditor::pollMessageOfTheDay()
+{
+    juce::var result;
+
+    if (auto message = getMessageToShow (ojdProcessor, 0))
+    {
+        auto* details = new juce::DynamicObject();
+        details->setProperty ("text", message->text);
+        details->setProperty ("link", message->link.toString (true));
+        result = juce::var (details);
+    }
+    else if (--numMessagePollsLeft > 0)
+    {
+        return;
+    }
+
+    // Without a message, the page gets an undefined result
+    messageTimer.stopTimer();
+    messageCompletion (result);
 }
 
 bool OJDWebEditor::SinglePageBrowser::pageAboutToLoad (const juce::String& newURL)
