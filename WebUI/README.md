@@ -1,0 +1,80 @@
+# OJD web UI
+
+The pedal UI as a web page, shown in a `juce::WebBrowserComponent` by `Source/OJDWebEditor.cpp`. The preset bar
+above it is still a native JUCE component. It's written in TypeScript without a UI framework and bundled by
+[Vite](https://vite.dev).
+
+The CMake option `OJD_WEB_UI` (on by default) chooses this editor. Set it to `OFF` to build the JUCE component
+editor (`OJDAudioProcessorEditor`) instead.
+
+## Requirements
+
+[Node.js](https://nodejs.org) (which includes npm). CMake runs `npm ci` and `npm run build` as part of the plugin
+build, so you don't need to run them yourself.
+
+## How it fits together
+
+| Web UI                                   | JUCE equivalent                                            |
+|------------------------------------------|------------------------------------------------------------|
+| `index.html`                             | The editor's component tree, before any child is added     |
+| `src/main.ts`                            | The editor's constructor: creates and connects the controls |
+| `src/controls/RotaryKnob.ts` etc.        | Component classes                                          |
+| `src/style.css`                          | LookAndFeel, including animations between states           |
+| `getSliderState("drive")`                | The web end of `juce::WebSliderRelay driveRelay { "drive" }` |
+| `valueChangedEvent.addListener (...)`    | `AudioProcessorParameter::Listener`                        |
+| `sliderDragStarted` / `sliderDragEnded`  | `beginChangeGesture` / `endChangeGesture`                  |
+| `npm run dev` (Vite dev server)          | Hot reloading: saving a file updates the open UI           |
+
+On the C++ side, each parameter has a relay (`WebSliderRelay`, `WebToggleButtonRelay`) whose name matches the
+name used in `main.ts`, and a `Web…ParameterAttachment` connecting it to the parameter, like a `SliderAttachment`
+connects a `juce::Slider`.
+
+The pedal graphic is `src/assets/pedal.svg`, generated from the XD design (see below). `main.ts` inlines it into
+the page, so code can address its layers by id (`Poti_Drive`, `Knopf_Bypass`, …) and CSS can animate them:
+
+- **Knobs** rotate through an SVG `transform` attribute, without a transition, so they follow drags and
+  automation without lag.
+- **Slide switches** keep one knob, moved by a CSS transform with a transition, and crossfade the two state
+  backgrounds from the design.
+- **The LED** crossfades from the unlit to the lit state.
+
+## Building for the plugin
+
+Vite writes `index.html`, `assets/index.js` and `assets/index.css`. The names are fixed in `vite.config.ts`
+because `CMakeLists.txt` embeds exactly these files into the binary data target `OJDWebUIData`. The editor serves
+them to the web view through `WebBrowserComponent::Options::withResourceProvider`.
+
+## Working on the UI
+
+```bash
+cd WebUI
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173 in a browser. Without the plugin there's no C++ side: the controls work, but
+nothing is sent anywhere, and the console warns that `window.__JUCE__` is undefined. That's expected.
+
+To see changes live inside a DAW, configure a debug build with `-DOJD_WEB_UI_DEV_SERVER=ON`. The plugin then
+loads the UI from the dev server instead of the embedded files, and shows an empty page if the dev server isn't
+running. Don't ship such a build.
+
+`npm run typecheck` checks the TypeScript without building.
+
+## Regenerating `pedal.svg`
+
+```bash
+python3 UiDesign/xd2svg.py "UiDesign/OJD v2.xd" -o WebUI/src/assets/pedal.svg --crop --root Pedal --keep-hidden \
+    --show "Pedal_Housing/*" --show "Poti_*" --show LED_WhiteState --show LED_RedState \
+    --show LP --show Knopf_LP --hide HP --show "Bypass_Off/Knopf_Bypass" --show "Bypass_On/Knopf_Bypass"
+```
+
+`--keep-hidden` keeps the HP and `Bypass_On` states in the file (with `display="none"`), because `main.ts` uses
+their backgrounds for the switch animations. If layer names change in the design, update the ids in `main.ts`.
+
+## Platform notes
+
+- **macOS:** the web UI needs macOS 10.13 or later. CMake raises the deployment target when `OJD_WEB_UI` is on.
+- **Windows:** WebView2, linked statically. The build needs the `Microsoft.Web.WebView2` NuGet package; see the
+  Windows CI workflow for how to install it. End users need the WebView2 runtime, which comes with Windows 10/11.
+- **Linux:** WebKitGTK (`libwebkit2gtk-4.1-dev` to build). JUCE runs the web view in a subprocess.

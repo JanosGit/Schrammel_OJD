@@ -22,6 +22,10 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 #include "OJDProcessor.h"
 #include "OJDAudioProcessorEditor.h"
 
+#if OJD_WEB_UI
+ #include "OJDWebEditor.h"
+#endif
+
 // To avoid extremely much typing when assigning filter coefficients
 using BiquadCoeffs = juce::dsp::IIR::ArrayCoefficients<float>;
 
@@ -94,7 +98,14 @@ void OJDAudioProcessor::processBlock (juce::dsp::AudioBlock<float>& block)
 }
 
 
-juce::AudioProcessorEditor* OJDAudioProcessor::createEditor() { return new OJDAudioProcessorEditor (*this); }
+juce::AudioProcessorEditor* OJDAudioProcessor::createEditor()
+{
+   #if OJD_WEB_UI
+    return new OJDWebEditor (*this);
+   #else
+    return new OJDAudioProcessorEditor (*this);
+   #endif
+}
 
 void OJDAudioProcessor::checkForMessageOfTheDay()
 {
