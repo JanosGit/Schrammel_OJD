@@ -27,8 +27,9 @@ python3 UiDesign/xd2svg.py "UiDesign/OJD v2.xd" -o pedal.svg --crop --root Pedal
 The layer visibility saved in `OJD v2.xd` is the designer's last working state, not a usable pedal: the knob
 labels, the potentiometers and the LP state are hidden, and the backside (`Rückseite`) covers the pedal. Use
 `--show` and `--hide` to pick the layers, as above. `--keep-hidden` writes hidden layers with `display="none"`
-instead of leaving them out, so a web UI can switch between states such as `Bypass_On` and `Bypass_Off`. See
-`--help` for all options.
+instead of leaving them out, so a web UI can switch between states such as `Bypass_On` and `Bypass_Off`. The web UI's
+`WebUI/src/assets/pedal.svg` is generated that way, see `WebUI/README.md` for its command. See `--help` for all
+options.
 
 Not supported, because the OJD design doesn't use them: text layers, images, symbols and background blur. The
 converter prints a warning if it meets one of them.

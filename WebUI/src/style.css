@@ -1,0 +1,151 @@
+/*
+ * CSS is to the HTML/SVG elements what a LookAndFeel is to JUCE components: it decides how they look, while the
+ * TypeScript code only sets states (CSS classes). A rule like `.slide-switch.alternate .slide-switch-knob` applies
+ * to every element with class slide-switch-knob inside an element that has both slide-switch and alternate.
+ */
+
+/* The font of the C++ UI. Vite copies the file into the build output, so it gets embedded into the plugin. */
+@font-face {
+  font-family: 'Source Code Pro';
+  src: url('../../BinaryResources/Fonts/SourceCodePro-Regular.ttf') format('truetype');
+}
+
+:root {
+  --switch-duration: 140ms;
+  --led-duration: 180ms;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  /* The same background as BinaryResources/Graphics/background.svg: a gradient at 92 % opacity over white */
+  background:
+    linear-gradient(rgba(251, 110, 148, 0.249), rgba(253, 134, 100, 0.53)),
+    white;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* Don't select text or SVG parts when dragging, like in a native UI */
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'Source Code Pro', ui-monospace, Menlo, Consolas, monospace;
+}
+
+/* Like the pedal component in the JUCE editor: 85 % of the window, centred */
+#pedal {
+  width: 85vw;
+  height: 85vh;
+}
+
+#pedal svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Rotary knobs: no transition, they have to follow the mouse and automation without lag */
+.rotary-knob {
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+/* Slide switches */
+.slide-switch {
+  cursor: pointer;
+}
+
+.slide-switch-knob {
+  transition: transform var(--switch-duration) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.slide-switch.alternate .slide-switch-knob {
+  transform: translateX(var(--travel));
+}
+
+.slide-switch-background,
+.slide-switch-alternate-background {
+  transition: opacity var(--switch-duration) linear;
+}
+
+.slide-switch-alternate-background,
+.slide-switch.alternate .slide-switch-background {
+  opacity: 0;
+}
+
+.slide-switch.alternate .slide-switch-alternate-background {
+  opacity: 1;
+}
+
+/* LED */
+.led-lit {
+  opacity: 0;
+  transition: opacity var(--led-duration) ease-out;
+}
+
+.led-lit.on {
+  opacity: 1;
+}
+
+/* Pro Tools automation highlight, see showControlHighlights() in ParameterIndex.ts */
+.automation-highlight {
+  filter: drop-shadow(0 0 2px var(--highlight-colour)) drop-shadow(0 0 4px var(--highlight-colour));
+}
+
+/* No transitions until the initial parameter values have arrived, see main.ts */
+body.loading * {
+  transition: none !important;
+}
+
+/*
+ * The value bubble of the knobs, looking like the juce::BubbleComponent a juce::Slider uses. RotaryKnob sets left and
+ * top to the point the arrow points at. The transform centres the bubble below that point, leaving room for the arrow.
+ */
+#value-popup {
+  --arrow-length: 10px;
+  --bubble-background: #263238;
+  --bubble-outline: #8e989b;
+
+  position: fixed;
+  transform: translate(-50%, var(--arrow-length));
+  box-sizing: border-box;
+  /* A constant width with room for the longest value, 10.00. 1ch is the width of a digit. */
+  width: calc(5ch + 18px);
+  height: 24px;
+  text-align: center;
+  border: 1px solid var(--bubble-outline);
+  border-radius: 5px;
+  background: var(--bubble-background);
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.35));
+  color: white;
+  /* 12 px is the CSS size of a juce::Font with height 15: JUCE's height includes ascent and descent */
+  font: 12px/22px 'Source Code Pro', monospace;
+  pointer-events: none;
+}
+
+/* The arrow: a triangle in the outline colour with a slightly smaller one in the background colour on top */
+#value-popup::before,
+#value-popup::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 8px;
+  height: var(--arrow-length);
+  transform: translateX(-50%);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: var(--bubble-outline);
+}
+
+#value-popup::after {
+  width: 6px;
+  height: calc(var(--arrow-length) - 2px);
+  bottom: calc(100% - 1px);
+  background: var(--bubble-background);
+}

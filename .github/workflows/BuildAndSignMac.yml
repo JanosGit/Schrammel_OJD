@@ -16,6 +16,14 @@ jobs:
         with:
           submodules: recursive
 
+      # The web UI is built with Node.js and npm, see WebUI/README.md
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: WebUI/package-lock.json
+
       - name: Install rust targets for universal binary
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
 

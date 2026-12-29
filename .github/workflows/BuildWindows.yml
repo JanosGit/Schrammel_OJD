@@ -16,6 +16,22 @@ jobs:
         with:
           submodules: recursive
           
+      # The web UI is built with Node.js and npm, see WebUI/README.md
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: WebUI/package-lock.json
+
+      # The web UI uses WebView2, linked statically. JUCE's FindWebView2.cmake looks for the NuGet package in the
+      # user's package folder.
+      - name: Install WebView2 SDK
+        shell: powershell
+        run: |
+          Register-PackageSource -provider NuGet -name nugetRepository -location https://www.nuget.org/api/v2 -Force
+          Install-Package Microsoft.Web.WebView2 -Scope CurrentUser -RequiredVersion 1.0.3485.44 -Source nugetRepository -Force
+
 
       # CMake configuration ================================================================================
       - name: Configure CMake

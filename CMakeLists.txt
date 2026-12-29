@@ -27,9 +27,22 @@ if (WIN32)
     set (CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
 endif()
 
-# If we are compiling for Mac OS we want to target OS versions down to 10.12
+# The web view based editor in WebUI replaces the JUCE component editor. It needs Node.js to build.
+option (OJD_WEB_UI "Build the web view based editor instead of the JUCE component editor" ON)
+
+# For working on the web UI: run `npm run dev` in WebUI and build with this option to see changes to the web UI
+# in the plugin as soon as a file is saved. Only for local development, the plugin shows an empty page if the dev
+# server isn't running.
+option (OJD_WEB_UI_DEV_SERVER "Load the web UI from the Vite dev server at http://localhost:5173 instead of embedding it" OFF)
+
+# If we are compiling for Mac OS we want to target OS versions down to 10.12. The web UI needs 10.13: JUCE serves
+# the embedded web UI files through a WKURLSchemeHandler, which is only available from 10.13.
 if (APPLE)
-    set (CMAKE_OSX_DEPLOYMENT_TARGET "10.12" CACHE INTERNAL "")
+    if (OJD_WEB_UI)
+        set (CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE INTERNAL "")
+    else()
+        set (CMAKE_OSX_DEPLOYMENT_TARGET "10.12" CACHE INTERNAL "")
+    endif()
 
     # Build universal binaries by default. This has to be a cache variable, a normal variable would be removed
     # when project() creates the cache entry during the first configure, resulting in a build for the host
@@ -47,6 +60,10 @@ add_subdirectory (Ext/JUCE)
 # The subdirectory contains its own CMakeLists that creates BinaryData targets containing graphics and fonts
 add_subdirectory (BinaryResources)
 
+if (OJD_WEB_UI)
+    add_subdirectory (WebUI)
+endif()
+
 # Adding JSON
 set (JSON_BuildTests OFF CACHE INTERNAL "")
 set (JSON_Install OFF CACHE INTERNAL "")
@@ -63,6 +80,18 @@ option (OJD_WARNINGS_AS_ERRORS "Treat compiler warnings in the OJD plugin target
 
 function (add_ojd_version format)
 
+# The web UI needs the platform's web view: WebKit on Linux (in a subprocess), WebView2 on Windows, linked
+# statically so that no WebView2Loader.dll has to be shipped next to the plugin
+set (web_browser_args "")
+
+if (OJD_WEB_UI)
+    list (APPEND web_browser_args NEEDS_WEB_BROWSER TRUE)
+
+    if (WIN32)
+        list (APPEND web_browser_args NEEDS_WEBVIEW2 TRUE)
+    endif()
+endif()
+
 # Add the plugin target itself
 juce_add_plugin (OJD-${format}
 
@@ -72,6 +101,7 @@ juce_add_plugin (OJD-${format}
         COPY_PLUGIN_AFTER_BUILD ${COPY_PLUGIN_AFTER_BUILD}
         FORMATS ${format}
 
+        ${web_browser_args}
         ${ARGN})
 
 # We want to compile the plugin with C++14
@@ -92,10 +122,36 @@ target_sources (OJD-${format}
         Source/OJDProcessor.cpp
         Source/OJDParameters.cpp)
 
+if (OJD_WEB_UI)
+    target_sources (OJD-${format}
+        PRIVATE
+            Source/OJDWebEditor.cpp)
+
+    target_compile_definitions (OJD-${format}
+        PUBLIC
+            OJD_WEB_UI=1
+            JUCE_WEB_BROWSER=1
+            JUCE_USE_WIN_WEBVIEW2_WITH_STATIC_LINKING=1)
+
+    if (OJD_WEB_UI_DEV_SERVER)
+        target_compile_definitions (OJD-${format}
+            PUBLIC
+                OJD_WEB_UI_DEV_SERVER_URL="http://localhost:5173/")
+    endif()
+
+    target_link_libraries (OJD-${format}
+        PRIVATE
+            OJDWebUIData)
+else()
+    target_compile_definitions (OJD-${format}
+        PUBLIC
+            OJD_WEB_UI=0
+            JUCE_WEB_BROWSER=0)
+endif()
+
 target_compile_definitions (OJD-${format}
     PUBLIC
         DONT_SET_USING_JUCE_NAMESPACE=1
-        JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0
         JUCE_STRICT_REFCOUNTEDPTR=1
         JUCE_VST3_CAN_REPLACE_VST2=0
