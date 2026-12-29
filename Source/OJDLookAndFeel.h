@@ -23,50 +23,17 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
+/** The style of the native JUCE components, i.e. the preset bar. The rest of the UI is styled in WebUI/src/style.css. */
 class OJDLookAndFeel : public juce::LookAndFeel_V4
 {
 public:
-    OJDLookAndFeel (const juce::Drawable& knobDrawable) : knob (knobDrawable.createCopy())
+    OJDLookAndFeel()
     {
         setColour (juce::TextButton::ColourIds::buttonColourId,    juce::Colours::black);
         setColour (juce::PopupMenu::ColourIds::backgroundColourId, juce::Colours::black);
         setColour (juce::ComboBox::ColourIds::backgroundColourId,  juce::Colours::black);
         setColour (juce::ComboBox::ColourIds::arrowColourId,       juce::Colours::white);
         setColour (juce::ComboBox::ColourIds::outlineColourId,     juce::Colours::white);
-    }
-
-    void drawRotarySlider (juce::Graphics& g,
-                           int x, int y,
-                           int width, int height,
-                           float sliderPosProportional,
-                           float, float, juce::Slider&) override
-    {
-        auto bounds = getSquareCenteredInRectangle (x, y, width, height);
-
-        // The knob circle fills the knob.svg canvas exactly, so fitting the drawable into the square
-        // bounds and rotating around their centre makes the knob rotate without wobbling
-        auto placement = juce::RectanglePlacement (juce::RectanglePlacement::centred)
-                             .getTransformToFit (knob->getDrawableBounds(), bounds);
-
-        auto centre = bounds.getCentre();
-
-        auto rotationAngle = (sliderPosProportional - 0.5f) * 1.5f * juce::MathConstants<float>::pi;
-
-        knob->draw (g, 1.0f, placement.rotated (rotationAngle, centre.x, centre.y));
-    }
-
-    template <typename T>
-    static juce::Rectangle<float> getSquareCenteredInRectangle (const juce::Rectangle<T>& rectangle)
-    {
-        auto edgeLength = std::min (rectangle.getWidth(), rectangle.getHeight());
-        auto square = juce::Rectangle<T> (edgeLength, edgeLength).withCentre (rectangle.getCentre());
-        return square.toFloat();
-    }
-
-    template <typename T>
-    static juce::Rectangle<float> getSquareCenteredInRectangle (T x, T y, T width, T height)
-    {
-        return getSquareCenteredInRectangle (juce::Rectangle<T> (x, y, width, height));
     }
 
     void drawComboBox (juce::Graphics& g, int width, int height, bool, int, int, int, int, juce::ComboBox& box) override
@@ -93,7 +60,4 @@ public:
         g.setColour (juce::Colours::white);
         g.drawRect  (button.getLocalBounds());
     }
-
-private:
-    std::unique_ptr<juce::Drawable> knob;
 };

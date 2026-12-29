@@ -1,5 +1,5 @@
-import backsideUrl from '../../BinaryResources/Graphics/backside.svg';
-import settingsIconUrl from '../../BinaryResources/Graphics/grommet-icons/settings-option.svg';
+import backsideUrl from './assets/backside.svg';
+import settingsIconUrl from './assets/grommet-icons/settings-option.svg';
 import { currentView, showView } from './Views';
 
 /** The object created by OJDWebEditor::getPluginInfo() */

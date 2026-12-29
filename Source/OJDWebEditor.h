@@ -21,8 +21,19 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 
 #pragma once
 
-#include "OJDPedalComponent.h"
+#include <juce_gui_extra/juce_gui_extra.h>
+#include "OJDProcessor.h"
 #include "OJDLookAndFeel.h"
+
+/** Some constants derived from the GUI design */
+struct OJDEditorConstants
+{
+    static constexpr int   presetManagerComponentHeight = 20;
+    static constexpr int   contentMinHeight             = 568;
+    static constexpr int   overallMinHeight             = presetManagerComponentHeight + contentMinHeight;
+    static constexpr int   contentMinWidth              = 310;
+    static constexpr float contentAspectRatio           = 0.5876168224f;
+};
 
 /**
  * The editor with a web view based UI. The pedal is an HTML page (see the WebUI folder) shown in a
@@ -92,7 +103,6 @@ private:
     juce::WebSliderParameterAttachment       driveAttachment, toneAttachment, volumeAttachment;
     juce::WebToggleButtonParameterAttachment hpLpAttachment, bypassAttachment;
 
-    const std::unique_ptr<juce::Drawable> knobDrawable;
     OJDLookAndFeel ojdLookAndFeel;
 
     std::unique_ptr<jb::PresetManagerComponent> presetManagerComponent;

@@ -20,11 +20,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
  */
 
 #include "OJDProcessor.h"
-#include "OJDAudioProcessorEditor.h"
-
-#if OJD_WEB_UI
- #include "OJDWebEditor.h"
-#endif
+#include "OJDWebEditor.h"
 
 // To avoid extremely much typing when assigning filter coefficients
 using BiquadCoeffs = juce::dsp::IIR::ArrayCoefficients<float>;
@@ -44,7 +40,7 @@ OJDAudioProcessor::OJDAudioProcessor()
     parameters.addParameterListener (OJDParameters::Switches::HpLp::id, this);
 
     // Add a subtree where the editor stores some states
-    parameters.state.appendChild (OJDAudioProcessorEditor::createUIStateSubtree(), nullptr);
+    parameters.state.appendChild (OJDWebEditor::createUIStateSubtree(), nullptr);
 
     // Try to reach the schrammel server to find out if there is e.g. an update message to display
     checkForMessageOfTheDay();
@@ -100,11 +96,7 @@ void OJDAudioProcessor::processBlock (juce::dsp::AudioBlock<float>& block)
 
 juce::AudioProcessorEditor* OJDAudioProcessor::createEditor()
 {
-   #if OJD_WEB_UI
     return new OJDWebEditor (*this);
-   #else
-    return new OJDAudioProcessorEditor (*this);
-   #endif
 }
 
 void OJDAudioProcessor::checkForMessageOfTheDay()

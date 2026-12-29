@@ -4,10 +4,13 @@
  * to every element with class slide-switch-knob inside an element that has both slide-switch and alternate.
  */
 
-/* The font of the C++ UI. Vite copies the file into the build output, so it gets embedded into the plugin. */
+/*
+ * Vite copies the font file into the build output, so it gets embedded into the plugin. The native preset bar uses the
+ * embedded file too, see the constructor of OJDWebEditor.
+ */
 @font-face {
   font-family: 'Source Code Pro';
-  src: url('../../BinaryResources/Fonts/SourceCodePro-Regular.ttf') format('truetype');
+  src: url('./assets/source-code-pro/SourceCodePro-Regular.ttf') format('truetype');
 }
 
 :root {
@@ -28,7 +31,7 @@ body {
 }
 
 body {
-  /* The same background as BinaryResources/Graphics/background.svg: a gradient at 92 % opacity over white */
+  /* The background layer of the design (UiDesign): a gradient at 92 % opacity over white */
   background:
     linear-gradient(rgba(251, 110, 148, 0.249), rgba(253, 134, 100, 0.53)),
     white;
@@ -50,7 +53,7 @@ body {
  * - #pedal (front), #settings-page (back) and .pedal-edge are the flat faces the box is made of. The two .jack elements
  *   are attached to its sides.
  *
- * As in the JUCE editor, the pedal has 85 % of the window's height, but never gets wider than 85 % of its width.
+ * The pedal has 85 % of the window's height, but never gets wider than 85 % of its width.
  */
 #pedal-scene {
   --pedal-height: min(85vh, calc(85vw * 804 / 437));
@@ -314,7 +317,7 @@ body[data-view='message'] #message {
   visibility: visible;
 }
 
-/* The settings button. Its icon is centred in the space to the right of the pedal, like in the JUCE editor. */
+/* The settings button. Its icon is centred in the space to the right of the pedal. */
 #settings-button {
   position: absolute;
   left: 90vw;

@@ -7,8 +7,8 @@ artwork/artboard-<id>/graphics/graphicContent.agc. This script reads that JSON a
 SVG, keeping every XD layer as an SVG element whose id is derived from the layer name. A web UI can then
 address the layers directly, e.g. document.getElementById ("Bypass_On").
 
-Effects are translated the same way XD's own SVG export does it (see the existing exports in
-BinaryResources/Graphics): a drop shadow with blur radius r becomes an feGaussianBlur with stdDeviation r,
+Effects are translated the same way XD's own SVG export does it (see
+WebUI/src/assets/backside.svg): a drop shadow with blur radius r becomes an feGaussianBlur with stdDeviation r,
 and the filter region is the element's bounds, moved by the shadow offset and grown by 3 * r.
 
 Supported: groups, rect, circle, ellipse, line, path and compound (boolean) shapes, solid fills and strokes,

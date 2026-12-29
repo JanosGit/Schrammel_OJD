@@ -26,9 +26,5 @@ export default defineConfig({
     // Debug builds of the plugin with OJD_WEB_UI_DEV_SERVER=ON load the UI from this address
     port: 5173,
     strictPort: true,
-
-    // The dev server only serves files from this folder by default, but the font and some graphics are
-    // shared with the C++ UI
-    fs: { allow: ['.', '../BinaryResources'] },
   },
 });

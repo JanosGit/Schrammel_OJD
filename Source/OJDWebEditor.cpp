@@ -63,13 +63,11 @@ OJDWebEditor::OJDWebEditor (OJDAudioProcessor& proc)
     toneAttachment   (getParameter (proc, OJDParameters::Sliders::Tone::id),     toneRelay,   &proc.undoManager),
     volumeAttachment (getParameter (proc, OJDParameters::Sliders::Volume::id),   volumeRelay, &proc.undoManager),
     hpLpAttachment   (getParameter (proc, OJDParameters::Switches::HpLp::id),    hpLpRelay,   &proc.undoManager),
-    bypassAttachment (getParameter (proc, OJDParameters::Switches::Bypass::id),  bypassRelay, &proc.undoManager),
-    knobDrawable     (juce::Drawable::createFromImageData (BinaryData::knob_svg, BinaryData::knob_svgSize)),
-    ojdLookAndFeel   (*knobDrawable)
+    bypassAttachment (getParameter (proc, OJDParameters::Switches::Bypass::id),  bypassRelay, &proc.undoManager)
 {
-    // The preset bar is a native component and keeps the look of the JUCE component editor
-    auto sourceCodePro = juce::Typeface::createSystemTypefaceFor (BinaryData::SourceCodeProRegular_ttf,
-                                                                  BinaryData::SourceCodeProRegular_ttfSize);
+    // The preset bar is a native component, styled by the LookAndFeel. It uses the font embedded for the web UI.
+    auto sourceCodePro = juce::Typeface::createSystemTypefaceFor (WebUIData::SourceCodeProRegular_ttf,
+                                                                  WebUIData::SourceCodeProRegular_ttfSize);
     juce::LookAndFeel::getDefaultLookAndFeel().setDefaultSansSerifTypeface (sourceCodePro);
     setLookAndFeel (&ojdLookAndFeel);
 

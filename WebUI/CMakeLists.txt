@@ -28,7 +28,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 find_program (NPM_EXECUTABLE NAMES npm.cmd npm)
 
 if (NOT NPM_EXECUTABLE)
-    message (FATAL_ERROR "npm wasn't found. The web UI needs Node.js (https://nodejs.org), or configure with -DOJD_WEB_UI=OFF to build the JUCE component editor instead.")
+    message (FATAL_ERROR "npm wasn't found. The web UI needs Node.js (https://nodejs.org).")
 endif()
 
 set (WEBUI_DIR ${CMAKE_CURRENT_SOURCE_DIR})
@@ -63,9 +63,6 @@ add_custom_command (OUTPUT ${WEBUI_OUTPUT_FILES}
         ${WEBUI_DIR}/index.html
         ${WEBUI_DIR}/vite.config.ts
         ${WEBUI_DIR}/tsconfig.json
-        ${WEBUI_DIR}/../BinaryResources/Fonts/SourceCodePro-Regular.ttf
-        ${WEBUI_DIR}/../BinaryResources/Graphics/backside.svg
-        ${WEBUI_DIR}/../BinaryResources/Graphics/grommet-icons/settings-option.svg
         ${WEBUI_SOURCES}
     WORKING_DIRECTORY ${WEBUI_DIR}
     COMMENT "Building the web UI"

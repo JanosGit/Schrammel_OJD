@@ -1,6 +1,5 @@
 /**
- * The editor shows one of three views. Like the ActiveView enum of the JUCE component editor, but a TypeScript union
- * type of strings instead of an enum.
+ * The editor shows one of three views. This is what an enum class would be in C++, as a TypeScript union type of strings.
  */
 export type View = 'pedal' | 'settings' | 'message';
 
