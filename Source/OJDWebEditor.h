@@ -80,7 +80,13 @@ private:
     void requestMessageOfTheDay (juce::WebBrowserComponent::NativeFunctionCompletion completion);
     void pollMessageOfTheDay();
 
+    /** Called while the resize corner in the page is dragged, with the new size as a factor of the size at the start */
+    void resizeFromCorner (const juce::var& details);
+
     OJDAudioProcessor& ojdProcessor;
+
+    /** The size of the web view when the user started to drag the resize corner */
+    juce::Rectangle<int> webViewBoundsAtResizeStart;
 
     // The server might not have answered yet when the page asks for the message, so poll for a moment
     juce::TimedCallback messageTimer { [this] { pollMessageOfTheDay(); } };

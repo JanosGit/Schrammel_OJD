@@ -8,6 +8,7 @@ import { SlideSwitch } from './controls/SlideSwitch';
 import { createJacks } from './Jacks';
 import { showMessageOfTheDay } from './MessageOfTheDay';
 import { createPedalEdge } from './PedalEdge';
+import { setupResizeCorner } from './ResizeCorner';
 import { setupSettingsPage } from './SettingsPage';
 import './style.css';
 
@@ -108,6 +109,7 @@ createPedalEdge(pedalBody);
 createJacks(pedalBody);
 
 setupSettingsPage();
+setupResizeCorner();
 void showMessageOfTheDay();
 
 // Browsers only load a font when some visible text needs it. Load it now, so the first value popup already has it.

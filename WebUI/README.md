@@ -49,6 +49,9 @@ The settings page and the message of the day get their content from C++ in two d
 - **Message of the day** (`src/MessageOfTheDay.ts`): the server's answer can arrive later, so the page calls the native
   function `getMessageOfTheDay` and waits for the result. `Source/OJDMessageOfTheDay.cpp` decides which message to show.
 
+The resize corner (`src/ResizeCorner.ts`) is part of the page too, because the web view covers JUCE's own corner. It sends
+events to `OJDWebEditor`, which resizes the editor.
+
 ## Building for the plugin
 
 Vite writes `index.html`, `assets/index.js`, `assets/index.css` and the font and images used by the page. The native
