@@ -4,9 +4,6 @@ The pedal UI as a web page, shown in a `juce::WebBrowserComponent` by `Source/OJ
 above it is still a native JUCE component. It's written in TypeScript without a UI framework and bundled by
 [Vite](https://vite.dev).
 
-The CMake option `OJD_WEB_UI` (on by default) chooses this editor. Set it to `OFF` to build the JUCE component
-editor (`OJDAudioProcessorEditor`) instead.
-
 ## Requirements
 
 [Node.js](https://nodejs.org) (which includes npm). CMake runs `npm ci` and `npm run build` as part of the plugin
@@ -19,7 +16,7 @@ build, so you don't need to run them yourself.
 | `index.html`                             | The editor's component tree, before any child is added     |
 | `src/main.ts`                            | The editor's constructor: creates and connects the controls |
 | `src/controls/RotaryKnob.ts` etc.        | Component classes                                          |
-| `src/Views.ts`                           | The `ActiveView` enum: pedal, settings page or message     |
+| `src/Views.ts`                           | Which view is shown: pedal, settings page or message       |
 | `src/style.css`                          | LookAndFeel, including animations between states           |
 | `getSliderState("drive")`                | The web end of `juce::WebSliderRelay driveRelay { "drive" }` |
 | `valueChangedEvent.addListener (...)`    | `AudioProcessorParameter::Listener`                        |
@@ -54,10 +51,10 @@ The settings page and the message of the day get their content from C++ in two d
 
 ## Building for the plugin
 
-Vite writes `index.html`, `assets/index.js`, `assets/index.css` and the fonts and images used by the page, some of which
-come from `BinaryResources`. The names are fixed in `vite.config.ts`
-because `CMakeLists.txt` embeds exactly these files into the binary data target `OJDWebUIData`. The editor serves
-them to the web view through `WebBrowserComponent::Options::withResourceProvider`.
+Vite writes `index.html`, `assets/index.js`, `assets/index.css` and the font and images used by the page. The native
+preset bar uses the embedded font as well, so keep it even if the page stops using it. The names are fixed in
+`vite.config.ts` because `CMakeLists.txt` embeds exactly these files into the binary data target `OJDWebUIData`. The
+editor serves them to the web view through `WebBrowserComponent::Options::withResourceProvider`.
 
 ## Working on the UI
 
@@ -89,7 +86,7 @@ their backgrounds for the switch animations. If layer names change in the design
 
 ## Platform notes
 
-- **macOS:** the web UI needs macOS 10.13 or later. CMake raises the deployment target when `OJD_WEB_UI` is on.
+- **macOS:** the web UI needs macOS 10.13 or later, which is the deployment target set in `CMakeLists.txt`.
 - **Windows:** WebView2, linked statically. The build needs the `Microsoft.Web.WebView2` NuGet package; see the
   Windows CI workflow for how to install it. End users need the WebView2 runtime, which comes with Windows 10/11.
 - **Linux:** WebKitGTK (`libwebkit2gtk-4.1-dev` to build). JUCE runs the web view in a subprocess.

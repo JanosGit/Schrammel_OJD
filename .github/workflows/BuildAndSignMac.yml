@@ -24,9 +24,6 @@ jobs:
           cache: npm
           cache-dependency-path: WebUI/package-lock.json
 
-      - name: Install rust targets for universal binary
-        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
-
 
       # CMake configuration ================================================================================
       - name: Configure CMake

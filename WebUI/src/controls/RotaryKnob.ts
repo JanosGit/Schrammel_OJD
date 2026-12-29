@@ -3,7 +3,7 @@ import { parameterIndexAttribute } from './ParameterIndex';
 
 type SliderState = ReturnType<typeof getSliderState>;
 
-/** The same range as the knobs of the JUCE component editor (see OJDLookAndFeel), 0° being 12 o'clock */
+/** The angles of the minimum and maximum value, 0° being 12 o'clock */
 const startAngleDegrees = -135;
 const endAngleDegrees = 135;
 
