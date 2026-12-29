@@ -58,6 +58,8 @@ OJDWebEditor::OJDWebEditor (OJDAudioProcessor& proc)
                  .withOptionsFrom (controlParameterIndexReceiver)
                  .withInitialisationData ("pluginInfo", getPluginInfo())
                  .withNativeFunction ("getMessageOfTheDay", [this] (const auto&, auto completion) { requestMessageOfTheDay (std::move (completion)); })
+                 .withEventListener ("resizeStarted", [this] (const auto&) { webViewBoundsAtResizeStart = webView.getLocalBounds(); })
+                 .withEventListener ("resizeDragged", [this] (const auto& details) { resizeFromCorner (details); })
                  .withResourceProvider ([] (const auto& url) { return getResource (url); })),
     driveAttachment  (getParameter (proc, OJDParameters::Sliders::Drive::id),    driveRelay,  &proc.undoManager),
     toneAttachment   (getParameter (proc, OJDParameters::Sliders::Tone::id),     toneRelay,   &proc.undoManager),
@@ -73,6 +75,9 @@ OJDWebEditor::OJDWebEditor (OJDAudioProcessor& proc)
 
     presetManagerComponent = proc.stateAndPresetManager.createPresetManagerComponent (*this, true);
     addAndMakeVisible (*presetManagerComponent);
+
+    // The web view is a native view, which would cover JUCE's resize corner. The page has its own, see ResizeCorner.ts.
+    setResizable (true, false);
 
     addAndMakeVisible (webView);
     webView.goToURL (getWebUIRoot());
@@ -169,6 +174,16 @@ void OJDWebEditor::pollMessageOfTheDay()
     // Without a message, the page gets an undefined result
     messageTimer.stopTimer();
     messageCompletion (result);
+}
+
+void OJDWebEditor::resizeFromCorner (const juce::var& details)
+{
+    auto width  = static_cast<double> (details["width"])  * webViewBoundsAtResizeStart.getWidth();
+    auto height = static_cast<double> (details["height"]) * webViewBoundsAtResizeStart.getHeight();
+
+    // This applies the limits in checkBounds
+    setBoundsConstrained (getBounds().withSize (juce::roundToInt (width),
+                                                juce::roundToInt (height) + presetManagerComponentHeight));
 }
 
 bool OJDWebEditor::SinglePageBrowser::pageAboutToLoad (const juce::String& newURL)

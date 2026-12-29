@@ -341,6 +341,31 @@ body[data-view='message'] #settings-button {
   height: 100%;
 }
 
+/*
+ * The resize corner, independent of the window size: a triangle with three diagonal lines. They keep some distance from
+ * the corner itself, because macOS cuts it off by rounding the corners of the window.
+ */
+#resize-corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 24px;
+  height: 24px;
+  cursor: nwse-resize;
+  touch-action: none;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  background: linear-gradient(
+    -45deg,
+    transparent 9px,
+    var(--foreground) 9px 10px,
+    transparent 10px 12.5px,
+    var(--foreground) 12.5px 13.5px,
+    transparent 13.5px 16px,
+    var(--foreground) 16px 17px,
+    transparent 17px
+  );
+}
+
 /* The settings page: the backside of the pedal */
 #backside {
   width: 100%;
