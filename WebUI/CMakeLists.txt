@@ -61,6 +61,8 @@ add_custom_command (OUTPUT ${WEBUI_OUTPUT_FILES}
     DEPENDS
         ${WEBUI_NODE_MODULES_STAMP}
         ${WEBUI_DIR}/index.html
+        ${WEBUI_DIR}/package.json
+        ${WEBUI_DIR}/scripts/checkSvgIds.mjs
         ${WEBUI_DIR}/vite.config.ts
         ${WEBUI_DIR}/tsconfig.json
         ${WEBUI_SOURCES}

@@ -84,6 +84,9 @@ vector graphics editor or a text editor.
 English, in lower case with hyphens, e.g. `drive-knob-pointer`. They share one namespace with the ids in `index.html`, so
 the two must not overlap. The size and corner radius of the housing are repeated in `src/PedalEdge.ts`.
 
+`npm run check-svg` finds missing, duplicate and clashing ids. It's also part of `npm run build`, so a broken id fails the
+build.
+
 An editor shows all states at once: both backgrounds of each switch, and the lit LED on top of the unlit one. That's
 intended, the code only shows the current one.
 
