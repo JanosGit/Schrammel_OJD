@@ -1,0 +1,31 @@
+## Changelog
+
+develop
+- macOS minimum deployment target is now 10.13 which is required for the web browser.
+- The main UI is now drawn using an embedded web browser, with improved look and interactions.
+
+0.9.9
+- macOS version is now really built as universal binary for Apple Silicon compatibility. The previous 0.9.8 installer
+  still only contained an Intel build, which was a mistake. Sorry for that!
+- Added a Linux build. It's untested so far, but if you want to try it out, you can download it from the releases page.
+  Feedback is welcome!
+- Added an unsigned AAX build. It will only load in Pro Tools developer builds for now, so it's excluded from the installer.
+- macOS minimum deployment target is now 10.12 after updating a few dependencies to newer versions.
+- Positioning of the bypass LED and knobs have been slightly improved.
+
+0.9.8
+- macOS version is now built as universal binary for native M1 compatibility.
+- Changed default parameters to compensate volume drop when first loading the plugin.
+- Avoid possible audio glitches when modulating parameters fast.
+- Make stereo processing possible.
+- Added an info page with version and update info.
+
+0.9.7
+- Updated Resvg4JUCE dependency to fix crashes reported for older macOS Deployment targets.
+
+0.9.6
+- Fixed an issue where resizing the plugin window could break the UI layout.
+- Completely new UI assets.
+- Added message of the day functionality.
+- Now using third party SVG rendering library resvg instead of JUCE SVG rendering implementation.
+- Windows installer now installs VC redistributable.

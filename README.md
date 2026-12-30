@@ -53,31 +53,3 @@ This is basically how I trigger the builds for my GitHub actions based build pip
 On Windows you can directly open the CMake project in Visual Studio 2026. When doing so, Visual Studio will create a project based on the ninja build system for you automatically and you can compile and work with it just like you would do with a ususal Visual Studio solution.
 
 For macOS, Linux and of course also for Windows you can use Jet Brains CLion IDE, which is what I use for the development of the plugin myself. Note that on Windows you should supply the -G "Visual Studio 18 2026" command in the CMake preferences in order to use the Visual Studio generator from CMake.
-
-## Changelog
-
-0.9.9
-- macOS version is now really built as universal binary for Apple Silicon compatibility. The previous 0.9.8 installer
-  still only contained an Intel build, which was a mistake. Sorry for that!
-- Added a Linux build. It's untested so far, but if you want to try it out, you can download it from the releases page. 
-  Feedback is welcome!
-- Added an unsigned AAX build. It will only load in Pro Tools developer builds for now, so it's excluded from the installer.
-- macOS minimum deployment target is now 10.12 after updating a few dependencies to newer versions.
-- Positioning of the bypass LED and knobs have been slightly improved
-
-0.9.8
-- macOS version is now built as universal binary for native M1 compatibility
-- Changed default parameters to compensate volume drop when first loading the plugin
-- Avoid possible audio glitches when modulating parameters fast
-- Make stereo processing possible
-- Added an info page with version and update info
-
-0.9.7
-- Updated Resvg4JUCE dependency to fix crashes reported for older macOS Deployment targets
-
-0.9.6
-- Fixed an issue where resizing the plugin window could break the UI layout
-- Completely new UI assets
-- Added message of the day functionality
-- Now using third party SVG rendering library resvg instead of JUCE SVG rendering implementation
-- Windows installer now installs VC redistributable
