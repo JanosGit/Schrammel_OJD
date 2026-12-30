@@ -288,7 +288,7 @@ private:
     juce::AudioProcessorParameter* bypassParameter;
     std::unique_ptr<DelayLine>     delayLine;
     juce::AudioBuffer<float>       bypassTempBuffer;
-    bool                           lastBlockWasBypassed;
+    bool                           lastBlockWasBypassed = false;
     int                            bypassRampLen = 128;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PluginAudioProcessorBase)
