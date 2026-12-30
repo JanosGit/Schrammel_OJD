@@ -33,7 +33,7 @@ The OJD is currently available for Mac OS and Windows as VST3 and AU (Mac OS onl
 
 The OJD is a free open source plugin, there is no license key required. Beneath downloading the ready-to-use installers, you can always build it yourself from sources if you are familiar with all those software development stuff. The project is based on a CMake build script.
 
-There are various ways to build a CMake-based project. For all of them you need CMake being installed on the system, along with suitable platform specific build tools – I currently use the XCode 13.1 toolchain for macOS builds and Visual Studio 2019 with the clang-cl compiler for Windows. For Windows builds, it's expected to use the Visual Studio 2019 generator. Furthermore [Node.js](https://nodejs.org) needs to be installed to build the user interface, which is a web page shown in a web view. On Windows, the WebView2 NuGet package is needed as well, on Linux the WebKitGTK development package. See [WebUI/README.md](WebUI/README.md) for details.
+There are various ways to build a CMake-based project. For all of them you need CMake 3.22 or newer being installed on the system, along with suitable platform specific build tools with C++23 support – I currently use the Xcode 26 toolchain for macOS builds, Visual Studio 2026 with the clang-cl compiler for Windows and GCC 15 for Linux. For Windows builds, it's expected to use the Visual Studio 2026 generator, which needs CMake 4.2 or newer. Furthermore [Node.js](https://nodejs.org) needs to be installed to build the user interface, which is a web page shown in a web view. On Windows, the WebView2 NuGet package is needed as well, on Linux the WebKitGTK development package. See [WebUI/README.md](WebUI/README.md) for details.
 
 ### Do it all from the command line
 Of course, you don't even need to open an IDE to build the plugin. You can trigger the build completely from the command line and give CMake the freedom to chose whatever it sees as the suitable default generator for your platform. On macOS and Linux type
@@ -42,7 +42,7 @@ cmake -DCMAKE_BUILD_TYPE=Release -B build
 ```
 or on Windows type
 ```
-cmake -DCMAKE_BUILD_TYPE=Release -B build -G "Visual Studio 16 2019"
+cmake -DCMAKE_BUILD_TYPE=Release -B build -G "Visual Studio 18 2026"
 ```
 to configure a release build in the `build` subdirectory. Then call
 ```
@@ -53,9 +53,9 @@ to let CMake start the build it configured in the previous step. These are all b
 This is basically how I trigger the builds for my GitHub actions based build pipeline used to build the plugin that you download. For more details look into the `.github/workflows/build.yml` file.
 
 ### Use a CMake capable IDE
-On Windows you can directly open the CMake project in Visual Studio 2019. When doing so, Visual Studio will create a project based on the ninja build system for you automatically and you can compile and work with it just like you would do with a ususal Visual Studio solution.
+On Windows you can directly open the CMake project in Visual Studio 2026. When doing so, Visual Studio will create a project based on the ninja build system for you automatically and you can compile and work with it just like you would do with a ususal Visual Studio solution.
 
-For macOS, Linux and of course also for Windows you can use Jet Brains CLion IDE, which is what I use for the development of the plugin myself. Note that on Windows you should supply the -G "Visual Studio 16 2019" command in the CMake preferences in order to use the Visual Studio generator from CMake.
+For macOS, Linux and of course also for Windows you can use Jet Brains CLion IDE, which is what I use for the development of the plugin myself. Note that on Windows you should supply the -G "Visual Studio 18 2026" command in the CMake preferences in order to use the Visual Studio generator from CMake.
 
 ## Changelog
 
