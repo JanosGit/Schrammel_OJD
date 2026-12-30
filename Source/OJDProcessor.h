@@ -21,6 +21,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 
 #pragma once
 
+#include <optional>
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_dsp/juce_dsp.h>
 #include <jb_plugin_base/jb_plugin_base.h>
@@ -53,9 +54,9 @@ public:
 
     /**
      * Returns a InfoAndUpdate struct if a message has received from the server before the timeout occured or
-     * a nullpointer if either the server didn't respond (yet) or the message has already been displayed
+     * std::nullopt if either the server didn't respond (yet) or the message has already been displayed
      */
-    std::unique_ptr<jb::MessageOfTheDay::InfoAndUpdate> getMessageOfTheDay (int timeoutMilliseconds);
+    std::optional<jb::MessageOfTheDay::InfoAndUpdate> getMessageOfTheDay (int timeoutMilliseconds);
 
 private:
     int numChannels = 1;

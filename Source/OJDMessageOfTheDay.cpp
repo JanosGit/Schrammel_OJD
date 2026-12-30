@@ -43,7 +43,7 @@ std::optional<OJDMessage> getMessageToShow (OJDAudioProcessor& processor, int ti
 
     auto messages = processor.getMessageOfTheDay (timeoutMilliseconds);
 
-    if (messages == nullptr)
+    if (! messages.has_value())
         return std::nullopt;
 
     if (auto& update = messages->updateMessage)

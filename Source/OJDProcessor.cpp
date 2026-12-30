@@ -107,19 +107,19 @@ void OJDAudioProcessor::checkForMessageOfTheDay()
     infoAndUpdateMessage = messageOfTheDay.checkForNewMessages (lastVersion);
 }
 
-std::unique_ptr<jb::MessageOfTheDay::InfoAndUpdate> OJDAudioProcessor::getMessageOfTheDay (int timeoutMilliseconds)
+std::optional<jb::MessageOfTheDay::InfoAndUpdate> OJDAudioProcessor::getMessageOfTheDay (int timeoutMilliseconds)
 {
     // The message has already been read
     if (!infoAndUpdateMessage.valid())
-        return nullptr;
+        return std::nullopt;
 
     auto waitDuration = std::chrono::milliseconds (timeoutMilliseconds);
 
     if (infoAndUpdateMessage.wait_for (waitDuration) == std::future_status::ready)
-        return std::make_unique<jb::MessageOfTheDay::InfoAndUpdate> (infoAndUpdateMessage.get());
+        return infoAndUpdateMessage.get();
 
     // Timeout has been reached
-    return nullptr;
+    return std::nullopt;
 }
 
 void OJDAudioProcessor::updateParametersForProcessorChain()
