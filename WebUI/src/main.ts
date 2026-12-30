@@ -34,22 +34,6 @@ function element<T extends Element = SVGGElement>(id: string): T {
   return e as unknown as T;
 }
 
-/**
- * pedal.svg contains each switch state as a separate group, as drawn in the original design. To
- * animate them, rearrange them: keep one knob per switch, which can slide, and put both backgrounds on top of each
- * other, so they can be crossfaded.
- */
-function prepareSwitches(): void {
-  // Bypass: Bypass_Off (bypassed, knob left) is the base, Bypass_On's background is laid over its own
-  element('Bypass_BG').after(element('Bypass_On__Bypass_BG'));
-  element('Bypass_On').remove();
-
-  // HP/LP: LP (knob left) is the base, HP's background is laid over LP's. HP's label is hidden in the design.
-  element('Schalter_LP').after(element('Schalter_HP'));
-  element('Pfad_78').removeAttribute('display');
-  element('HP').remove();
-}
-
 function createControls(): void {
   const popup = document.getElementById('value-popup')!;
 
@@ -57,6 +41,7 @@ function createControls(): void {
   new RotaryKnob(getSliderState(relayNames.tone), element('Poti_Tone'), popup);
   new RotaryKnob(getSliderState(relayNames.volume), element('Poti_Volume'), popup);
 
+  // pedal.svg draws both backgrounds of a switch on top of each other, and the knob in its left position
   new SlideSwitch(
     getToggleState(relayNames.hpLp),
     {
@@ -97,7 +82,6 @@ const svg = container.querySelector('svg')!;
 svg.removeAttribute('width');
 svg.removeAttribute('height');
 
-prepareSwitches();
 createControls();
 
 const pedalBody = document.getElementById('pedal-body')!;
