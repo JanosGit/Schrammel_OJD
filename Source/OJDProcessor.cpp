@@ -202,8 +202,7 @@ void OJDAudioProcessor::recalculateFilters()
 
 void OJDAudioProcessor::parameterChanged (const juce::String& parameterID, float)
 {
-    jassert (parameterID == OJDParameters::Sliders::Drive::id || parameterID == OJDParameters::Switches::HpLp::id);
-    juce::ignoreUnused (parameterID);
+    jassertquiet (parameterID == OJDParameters::Sliders::Drive::id || parameterID == OJDParameters::Switches::HpLp::id);
 
     recalculateFilters();
 }
