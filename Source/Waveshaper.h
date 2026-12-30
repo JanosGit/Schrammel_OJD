@@ -48,7 +48,7 @@ public:
                 in -= 0.9f;
                 out = in - (in * in) / (4 * (1 - 0.9f)) + 0.9f;
             }
-            else if (in > 1.1f)
+            else if (in >= 1.1f)
                 out = 1.0f;
 
             return out;
