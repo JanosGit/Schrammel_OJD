@@ -33,8 +33,8 @@ The pedal graphic is `src/assets/pedal.svg`. `main.ts` inlines it into the page,
 
 - **Knobs** rotate through an SVG `transform` attribute, without a transition, so they follow drags and
   automation without lag.
-- **Slide switches** keep one knob, moved by a CSS transform with a transition, and crossfade the two state
-  backgrounds from the design.
+- **Slide switches** have one knob, moved by a CSS transform with a transition, and two backgrounds, one for each
+  state. They are drawn on top of each other and crossfaded.
 - **The LED** crossfades from the unlit to the lit state.
 
 The pedal is a box made of flat elements in 3D space, which flips around to show its backside. This only uses CSS 3D
@@ -80,6 +80,9 @@ running. Don't ship such a build.
 `src/assets/pedal.svg` (the front) and `src/assets/backside.svg` (the back) are the originals: edit them directly, with a
 vector graphics editor or a text editor. `main.ts` looks up the parts of `pedal.svg` by their id, so keep the ids, or
 update them in `main.ts` too. The size and corner radius of the housing are repeated in `src/PedalEdge.ts`.
+
+An editor shows all states at once: both backgrounds of each switch, and the lit LED on top of the unlit one. That's
+intended, the code only shows the current one.
 
 The jacks aren't part of the graphics. They have to be visible from all sides, so `src/Jacks.ts` builds them.
 
