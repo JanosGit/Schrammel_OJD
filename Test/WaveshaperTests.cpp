@@ -35,8 +35,7 @@ static void prepare (Waveshaper& waveshaper, int blockSize, int numChannels = 1)
 }
 
 //================ Transfer function ===================================================================================
-// Known bug: an input of exactly 1.1 isn't covered by any of the branches and is returned unchanged
-TEST_CASE ("Transfer function has the expected value at the section boundaries", "[Waveshaper][known-bug]")
+TEST_CASE ("Transfer function has the expected value at the section boundaries", "[Waveshaper]")
 {
     struct Boundary { float in, expected; };
 
