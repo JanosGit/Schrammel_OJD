@@ -21,7 +21,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
-#include <jb_plugin_base/jb_plugin_base.h>
+#include "PluginBase/DelayLine.h"
 #include "TestUtils.h"
 
 using DelayLine = jb::MultichannelDelayLine<float>;

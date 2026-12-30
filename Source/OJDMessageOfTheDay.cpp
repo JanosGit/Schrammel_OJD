@@ -20,6 +20,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
  */
 
 #include "OJDMessageOfTheDay.h"
+#include "PluginBase/SettingsManager.h"
 
 static const char* const welcomeMessage =
 R"(Welcome!

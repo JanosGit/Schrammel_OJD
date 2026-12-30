@@ -24,8 +24,9 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 #include <optional>
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_dsp/juce_dsp.h>
-#include <jb_plugin_base/jb_plugin_base.h>
 #include "OJDParameters.h"
+#include "PluginBase/MessageOfTheDay.h"
+#include "PluginBase/PluginAudioProcessorBase.h"
 #include "ToneStack.h"
 #include "Waveshaper.h"
 

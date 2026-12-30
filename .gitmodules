@@ -1,6 +1,6 @@
-[submodule "Ext/JBPluginBase"]
-	path = Ext/JBPluginBase
-	url = https://github.com/JanosGit/PluginBase.git
 [submodule "Ext/JUCE"]
 	path = Ext/JUCE
 	url = https://github.com/juce-framework/JUCE.git
+[submodule "Ext/json"]
+	path = Ext/json
+	url = https://github.com/nlohmann/json.git
