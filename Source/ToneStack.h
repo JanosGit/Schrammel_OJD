@@ -26,11 +26,13 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 class ToneStack : public juce::dsp::ProcessorBase
 {
 public:
-    enum Mode
+    enum class Mode
     {
         hp,
         lp
     };
+
+    using enum Mode;
 
     ToneStack() = default;
 
