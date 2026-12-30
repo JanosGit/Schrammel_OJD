@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run check-svg && tsc --noEmit && vite build",
+    "check-svg": "node scripts/checkSvgIds.mjs",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview"
   },
