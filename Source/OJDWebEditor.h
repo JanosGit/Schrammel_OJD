@@ -24,6 +24,8 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 #include <juce_gui_extra/juce_gui_extra.h>
 #include "OJDProcessor.h"
 #include "OJDLookAndFeel.h"
+#include "PluginBase/PluginEditorBase.h"
+#include "PluginBase/PresetManager.h"
 
 /** Some constants derived from the GUI design */
 struct OJDEditorConstants

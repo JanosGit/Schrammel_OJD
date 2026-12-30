@@ -21,7 +21,8 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 
 #include <optional>
 #include <catch2/catch_test_macros.hpp>
-#include <jb_plugin_base/jb_plugin_base.h>
+#include <juce_core/juce_core.h>
+#include "PluginBase/MessageOfTheDay.h"
 
 /** Accepts a single HTTP request on localhost and leaves it to the test when it's answered */
 class SingleRequestServer

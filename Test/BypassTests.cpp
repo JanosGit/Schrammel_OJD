@@ -24,7 +24,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
-#include <jb_plugin_base/jb_plugin_base.h>
+#include "PluginBase/PluginAudioProcessorBase.h"
 #include "TestUtils.h"
 
 using Catch::Matchers::WithinAbs;

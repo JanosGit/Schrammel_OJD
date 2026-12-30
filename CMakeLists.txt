@@ -56,7 +56,10 @@ add_subdirectory (WebUI)
 # Adding JSON
 set (JSON_BuildTests OFF CACHE INTERNAL "")
 set (JSON_Install OFF CACHE INTERNAL "")
-add_subdirectory (Ext/JBPluginBase)
+add_subdirectory (Ext/json)
+
+# Makes the git commit and branch available to the C++ code
+include (CMake/GitVersion.cmake)
 
 if (NOT DEFINED COPY_PLUGIN_AFTER_BUILD)
     set (COPY_PLUGIN_AFTER_BUILD TRUE)
@@ -113,7 +116,9 @@ target_sources (OJD-${format}
         Source/OJDMessageOfTheDay.cpp
         Source/OJDParameters.cpp
         Source/OJDProcessor.cpp
-        Source/OJDWebEditor.cpp)
+        Source/OJDWebEditor.cpp
+        Source/PluginBase/PresetManager.cpp
+        Source/PluginBase/SettingsManager.cpp)
 
 if (OJD_WEB_UI_DEV_SERVER)
     target_compile_definitions (OJD-${format}
@@ -128,19 +133,16 @@ target_compile_definitions (OJD-${format}
         JUCE_WEB_BROWSER=1
         JUCE_USE_WIN_WEBVIEW2_WITH_STATIC_LINKING=1
         JUCE_STRICT_REFCOUNTEDPTR=1
-        JUCE_VST3_CAN_REPLACE_VST2=0
-        JB_INCLUDE_JSON=1)
+        JUCE_VST3_CAN_REPLACE_VST2=0)
 
 target_link_libraries (OJD-${format}
     PRIVATE
         # JUCE Modules
+        juce::juce_audio_processors
         juce::juce_dsp
         juce::juce_gui_extra
 
-        # Custom modules
-        jb_plugin_base
-
-        # JSON dependncy in plugin base
+        # Used for the settings file
         nlohmann_json::nlohmann_json
 
         # Binary Data

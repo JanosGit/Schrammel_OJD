@@ -21,6 +21,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 
 #include "OJDWebEditor.h"
 #include "OJDMessageOfTheDay.h"
+#include "PluginBase/GitVersion.h"
 #include <WebUIData.h>
 
 //==============================================================================

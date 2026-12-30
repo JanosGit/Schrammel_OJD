@@ -62,7 +62,9 @@ target_sources (OJD-Tests
         ../Source/OJDMessageOfTheDay.cpp
         ../Source/OJDParameters.cpp
         ../Source/OJDProcessor.cpp
-        ../Source/OJDWebEditor.cpp)
+        ../Source/OJDWebEditor.cpp
+        ../Source/PluginBase/PresetManager.cpp
+        ../Source/PluginBase/SettingsManager.cpp)
 
 target_include_directories (OJD-Tests PRIVATE ../Source)
 
@@ -73,7 +75,6 @@ target_compile_definitions (OJD-Tests
         JUCE_WEB_BROWSER=1
         JUCE_USE_WIN_WEBVIEW2_WITH_STATIC_LINKING=1
         JUCE_STRICT_REFCOUNTEDPTR=1
-        JB_INCLUDE_JSON=1
 
         # These are set by juce_add_plugin for the plugin targets. The manufacturer and the name are only used to build
         # the path of the presets and settings folder. With an absolute path as manufacturer, it's in the build folder,
@@ -90,9 +91,9 @@ target_link_libraries (OJD-Tests
     PRIVATE
         Catch2::Catch2
 
+        juce::juce_audio_processors
         juce::juce_dsp
         juce::juce_gui_extra
-        jb_plugin_base
         nlohmann_json::nlohmann_json
         OJDWebUIData
 
