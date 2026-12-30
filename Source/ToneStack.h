@@ -38,8 +38,7 @@ public:
 
     void prepare (const juce::dsp::ProcessSpec& spec) override
     {
-        hpfTempBuffer.setSize (static_cast<int> (spec.numChannels), static_cast<int> (spec.maximumBlockSize));
-        hpfTempBlock = std::make_unique<juce::dsp::AudioBlock<float>> (hpfTempBuffer);
+        hpfTempBlock = juce::dsp::AudioBlock<float> (hpfTempMemory, spec.numChannels, spec.maximumBlockSize);
 
         constexpr auto hpModeFreq = 358.0f;
         constexpr auto lpModeFreq = 160.0f;
@@ -63,13 +62,13 @@ public:
         hpfGain.setGainLinear (currentMode == hp ? 0.7f * tone : 0.2f * tone);
 
         // First process the highpass filter and store its result to a second block
-        hpf.process (juce::dsp::ProcessContextNonReplacing<float> (context.getInputBlock(), *hpfTempBlock));
+        hpf.process (juce::dsp::ProcessContextNonReplacing<float> (context.getInputBlock(), hpfTempBlock));
         // Now process the lowpass filter in place
         lpf.process (context);
 
         // Now process the hpf Gain and add the result to the original context, already containing the lpf result
-        hpfGain.process (juce::dsp::ProcessContextReplacing<float> (*hpfTempBlock));
-        context.getOutputBlock().add (*hpfTempBlock);
+        hpfGain.process (juce::dsp::ProcessContextReplacing<float> (hpfTempBlock));
+        context.getOutputBlock().add (hpfTempBlock);
     }
 
     void reset() override
@@ -103,6 +102,7 @@ private:
     juce::dsp::Gain<float> hpfGain;
     float tone = 1.0f;
 
-    juce::AudioBuffer<float> hpfTempBuffer;
-    std::unique_ptr<juce::dsp::AudioBlock<float>> hpfTempBlock;
+    // Memory allocated and used by hpfTempBlock
+    juce::HeapBlock<char> hpfTempMemory;
+    juce::dsp::AudioBlock<float> hpfTempBlock;
 };
