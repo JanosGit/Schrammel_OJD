@@ -227,6 +227,10 @@ private:
         buffer          .applyGainRamp (0, rampLength, a, b);
         bypassTempBuffer.applyGainRamp (0, rampLength, b, a);
 
+        // Silence the signal that was faded out in the rest of the block
+        auto& fadedOutBuffer = fadeIntoBypass ? buffer : bypassTempBuffer;
+        fadedOutBuffer.clear (rampLength, buffer.getNumSamples() - rampLength);
+
         inOutBlock.add (bypassBlock);
     }
 

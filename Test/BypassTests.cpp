@@ -200,8 +200,7 @@ TEST_CASE ("Switching the bypass fades between the processed and the bypassed si
     checkFade (false);
 }
 
-// Known bug: the gain ramps only cover the first 128 samples. Both signals are added with full gain in the rest of the block.
-TEST_CASE ("Only the target signal is left after the bypass fade in a long block", "[Bypass][known-bug]")
+TEST_CASE ("Only the target signal is left after the bypass fade in a long block", "[Bypass]")
 {
     constexpr int blockSize = 512;
 

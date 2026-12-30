@@ -4,6 +4,7 @@ develop
 - macOS minimum deployment target is now 10.13 which is required for the web browser.
 - The main UI is now drawn using an embedded web browser, with improved look and interactions.
 - Fixed the bypassed signal being a few samples earlier than the latency reported to the host.
+- Fixed a short level jump when switching the bypass with block sizes above 128 samples.
 
 0.9.9
 - macOS version is now really built as universal binary for Apple Silicon compatibility. The previous 0.9.8 installer
