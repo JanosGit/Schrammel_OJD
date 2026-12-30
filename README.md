@@ -49,6 +49,14 @@ to let CMake start the build it configured in the previous step. These are all b
 
 This is basically how I trigger the builds for my GitHub actions based build pipeline used to build the plugin that you download. For more details look into the platform specific `.github/workflows/Build*.yml` files.
 
+### Run the unit tests
+The unit tests for the DSP code are found in the `Test` folder. They are based on [Catch2](https://github.com/catchorg/Catch2) version 3, which needs to be installed on the system, e.g. via `brew install catch2`. They are not built by default, so enable them when configuring the build
+```
+cmake -DCMAKE_BUILD_TYPE=Debug -DOJD_BUILD_TESTS=ON -B build
+cmake --build build --target OJD-Tests
+ctest --test-dir build --output-on-failure
+```
+
 ### Use a CMake capable IDE
 On Windows you can directly open the CMake project in Visual Studio 2026. When doing so, Visual Studio will create a project based on the ninja build system for you automatically and you can compile and work with it just like you would do with a ususal Visual Studio solution.
 
