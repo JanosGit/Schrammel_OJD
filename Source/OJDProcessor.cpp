@@ -153,40 +153,48 @@ void OJDAudioProcessor::recalculateFilters()
 
     const auto mode            = OJDParameters::Switches::HpLp::getModeFromRaw(rawValueHpLp);
     const auto driveNormalised = OJDParameters::Sliders::normaliseRawValue (rawValueDrive);
-    const auto driveSquared = driveNormalised * driveNormalised;
+    const auto driveSquared    = driveNormalised * driveNormalised;
+    const auto isHp            = mode == ToneStack::Mode::hp;
 
-    const auto biquadPreDriveBoostFreq = -1400.0f * driveSquared + 500.0f * driveNormalised + 1600.0f;
-    const auto biquadPreDriveBoostQ = -0.1f * driveNormalised + 0.15f;
-    const auto biquadPreDriveBoostGain = 32 * driveNormalised + 4;
-
-    const auto biquadPreDriveNotchFreq = 8e3f;
-    const auto biquadPreDriveNotchQ = 0.8f;
-    const auto biquadPreDriveNotchGain = -5.0f * driveSquared;
-
-    const auto biquadPostDriveBoost1Freq = mode == ToneStack::Mode::hp ? 2052.0f : 2781.0f;
-    const auto biquadPostDriveBoost1Q = 0.5f;
-    const auto biquadPostDriveBoost1Gain = mode == ToneStack::Mode::hp ? 4.6f : 4.38f;
-
-    const auto biquadPostDriveBoost2Freq = 74.0f;
-    const auto biquadPostDriveBoost2Q = 0.2f;
-    const auto biquadPostDriveBoost2Gain = 7.38f * driveNormalised + 8.12f;
-
-    const auto biquadPostDriveBoost3Freq = 2935.0f;
-    const auto biquadPostDriveBoost3Q = 0.1f;
-    const auto biquadPostDriveBoost3Gain = mode == ToneStack::Mode::hp ? 10.0f : 16.9f;
-
-    // Entering the lock just before the allocating operation
+    struct PeakFilter
     {
-        juce::SpinLock::ScopedLockType scopedLock(biquadParameterLock);
+        float freq, q, gainDb;
+    };
 
-        // to avoid extremely long lines below
-#define CREATE_BIQUAD_COEFFICIENTS(stage) stage##Coeffs = BiquadCoeffs::makePeakFilter (sr, stage##Freq, stage##Q, juce::Decibels::decibelsToGain (stage##Gain))
+    const auto makeCoeffs = [sr] (const PeakFilter& filter)
+    {
+        return BiquadCoeffs::makePeakFilter (sr, filter.freq, filter.q, juce::Decibels::decibelsToGain (filter.gainDb));
+    };
 
-        CREATE_BIQUAD_COEFFICIENTS (biquadPreDriveBoost);
-        CREATE_BIQUAD_COEFFICIENTS (biquadPreDriveNotch);
-        CREATE_BIQUAD_COEFFICIENTS (biquadPostDriveBoost1);
-        CREATE_BIQUAD_COEFFICIENTS (biquadPostDriveBoost2);
-        CREATE_BIQUAD_COEFFICIENTS (biquadPostDriveBoost3);
+    const auto preDriveBoost = makeCoeffs ({ .freq   = -1400.0f * driveSquared + 500.0f * driveNormalised + 1600.0f,
+                                             .q      = -0.1f * driveNormalised + 0.15f,
+                                             .gainDb = 32.0f * driveNormalised + 4.0f });
+
+    const auto preDriveNotch = makeCoeffs ({ .freq   = 8e3f,
+                                             .q      = 0.8f,
+                                             .gainDb = -5.0f * driveSquared });
+
+    const auto postDriveBoost1 = makeCoeffs ({ .freq   = isHp ? 2052.0f : 2781.0f,
+                                               .q      = 0.5f,
+                                               .gainDb = isHp ? 4.6f : 4.38f });
+
+    const auto postDriveBoost2 = makeCoeffs ({ .freq   = 74.0f,
+                                               .q      = 0.2f,
+                                               .gainDb = 7.38f * driveNormalised + 8.12f });
+
+    const auto postDriveBoost3 = makeCoeffs ({ .freq   = 2935.0f,
+                                               .q      = 0.1f,
+                                               .gainDb = isHp ? 10.0f : 16.9f });
+
+    // Only hold the lock while handing over the new coefficients
+    {
+        juce::SpinLock::ScopedLockType scopedLock (biquadParameterLock);
+
+        biquadPreDriveBoostCoeffs   = preDriveBoost;
+        biquadPreDriveNotchCoeffs   = preDriveNotch;
+        biquadPostDriveBoost1Coeffs = postDriveBoost1;
+        biquadPostDriveBoost2Coeffs = postDriveBoost2;
+        biquadPostDriveBoost3Coeffs = postDriveBoost3;
     }
 
     biquadParametersUpdated.store(true);
