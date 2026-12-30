@@ -26,32 +26,6 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 class Waveshaper : public juce::dsp::ProcessorBase
 {
 public:
-    Waveshaper ()
-    {
-        // This is where the magic happens :D
-        waveshaper.functionToUse = [] (float in)
-        {
-            float out = in;
-
-            if (in <= -1.7f)
-                out = -1.0f;
-            else if ((in > -1.7f) && (in < -0.3f))
-            {
-                in += 0.3f;
-                out = in + (in * in) / (4 * (1 - 0.3f)) - 0.3f;
-            }
-            else if ((in > 0.9f) && (in < 1.1f))
-            {
-                in -= 0.9f;
-                out = in - (in * in) / (4 * (1 - 0.9f)) + 0.9f;
-            }
-            else if (in > 1.1f)
-                out = 1.0f;
-
-            return out;
-        };
-    }
-
     void prepare (const juce::dsp::ProcessSpec& spec) override
     {
         constexpr size_t oversamplingOrder = 4;
@@ -79,7 +53,35 @@ public:
     }
 
 private:
+    /**
+     * This is where the magic happens :D
+     * A function object instead of a function pointer, so that the compiler can inline it into the processing loop.
+     */
+    struct TransferFunction
+    {
+        float operator() (float in) const noexcept
+        {
+            float out = in;
+
+            if (in <= -1.7f)
+                out = -1.0f;
+            else if ((in > -1.7f) && (in < -0.3f))
+            {
+                in += 0.3f;
+                out = in + (in * in) / (4 * (1 - 0.3f)) - 0.3f;
+            }
+            else if ((in > 0.9f) && (in < 1.1f))
+            {
+                in -= 0.9f;
+                out = in - (in * in) / (4 * (1 - 0.9f)) + 0.9f;
+            }
+            else if (in > 1.1f)
+                out = 1.0f;
+
+            return out;
+        }
+    };
 
     std::unique_ptr<juce::dsp::Oversampling<float>> oversampler;
-    juce::dsp::WaveShaper<float> waveshaper;
+    juce::dsp::WaveShaper<float, TransferFunction> waveshaper;
 };
