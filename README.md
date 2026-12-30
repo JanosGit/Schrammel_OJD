@@ -1,4 +1,4 @@
-[![Github All Releases](https://img.shields.io/github/downloads/janosgit/schrammel_ojd/total.svg)]() ![Build](https://github.com/janosgit/schrammel_ojd/workflows/Build/badge.svg)
+[![Github All Releases](https://img.shields.io/github/downloads/janosgit/schrammel_ojd/total.svg)]() [![macOS](https://img.shields.io/github/actions/workflow/status/JanosGit/Schrammel_OJD/BuildAndSignMac.yml?branch=master&label=macOS)](https://github.com/JanosGit/Schrammel_OJD/actions/workflows/BuildAndSignMac.yml) [![Windows](https://img.shields.io/github/actions/workflow/status/JanosGit/Schrammel_OJD/BuildWindows.yml?branch=master&label=Windows)](https://github.com/JanosGit/Schrammel_OJD/actions/workflows/BuildWindows.yml) [![Linux](https://img.shields.io/github/actions/workflow/status/JanosGit/Schrammel_OJD/BuildLinux.yml?branch=master&label=Linux)](https://github.com/JanosGit/Schrammel_OJD/actions/workflows/BuildLinux.yml)
 
 # Schrammel OJD - Model of a modern classic guitar overdrive pedal
 
@@ -25,9 +25,6 @@ The OJD is currently available for Mac OS and Windows as VST3 and AU (Mac OS onl
 ## Thank goes out to...
 1. My long time good friend and band mate [Henning Oskamp](http://www.henningoskamp.de) for his incredible work on the user interface and website design. The plugin would not look half as good if I had tried designing it ❤️
 2. My employer [sonible](https://www.sonible.com) for supporting me to work on open source projects beneath my job and for promoting this project through a [blog article](https://www.sonible.com/blog/ojd-open-source-plugin/)
-3. [JetBrains](https://www.jetbrains.com/?from=schrammel_ojd), a company that builds IDEs that are superior to any other option that I tried out there. I'm very thankful that they support this project with a free license for their CMake IDE Clion!
-
-<a href="https://www.jetbrains.com/?from=schrammel_ojd"><img src="Documentation/Images/icon_CLion.svg" width="15%">
 
 ## How to build the plugin from source
 
@@ -50,7 +47,7 @@ cmake --build build
 ```
 to let CMake start the build it configured in the previous step. These are all basic CMake commands, if you are interested in more details, you'll find a lot information on the internet.
 
-This is basically how I trigger the builds for my GitHub actions based build pipeline used to build the plugin that you download. For more details look into the `.github/workflows/build.yml` file.
+This is basically how I trigger the builds for my GitHub actions based build pipeline used to build the plugin that you download. For more details look into the platform specific `.github/workflows/Build*.yml` files.
 
 ### Use a CMake capable IDE
 On Windows you can directly open the CMake project in Visual Studio 2026. When doing so, Visual Studio will create a project based on the ninja build system for you automatically and you can compile and work with it just like you would do with a ususal Visual Studio solution.
