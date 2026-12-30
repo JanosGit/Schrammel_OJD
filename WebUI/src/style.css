@@ -31,7 +31,7 @@ body {
 }
 
 body {
-  /* The background layer of the design (UiDesign): a gradient at 92 % opacity over white */
+  /* The background: a gradient at 92 % opacity over white */
   background:
     linear-gradient(rgba(251, 110, 148, 0.249), rgba(253, 134, 100, 0.53)),
     white;

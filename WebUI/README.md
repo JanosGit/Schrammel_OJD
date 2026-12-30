@@ -28,8 +28,8 @@ On the C++ side, each parameter has a relay (`WebSliderRelay`, `WebToggleButtonR
 name used in `main.ts`, and a `Web…ParameterAttachment` connecting it to the parameter, like a `SliderAttachment`
 connects a `juce::Slider`.
 
-The pedal graphic is `src/assets/pedal.svg`, generated from the XD design (see below). `main.ts` inlines it into
-the page, so code can address its layers by id (`Poti_Drive`, `Knopf_Bypass`, …) and CSS can animate them:
+The pedal graphic is `src/assets/pedal.svg`. `main.ts` inlines it into the page, so code can address its layers by id
+(`Poti_Drive`, `Knopf_Bypass`, …) and CSS can animate them:
 
 - **Knobs** rotate through an SVG `transform` attribute, without a transition, so they follow drags and
   automation without lag.
@@ -39,8 +39,7 @@ the page, so code can address its layers by id (`Poti_Drive`, `Knopf_Bypass`, �
 
 The pedal is a box made of flat elements in 3D space, which flips around to show its backside. This only uses CSS 3D
 transforms, there's no 3D model: `pedal.svg` is the front, `backside.svg` the back, and `src/PedalEdge.ts` builds the
-edge from narrow strips along the rounded outline. `src/Jacks.ts` builds the jacks on the sides the same way. They replace
-the ones drawn in `pedal.svg`, which would only be visible from the front.
+edge from narrow strips along the rounded outline. `src/Jacks.ts` builds the jacks on the sides the same way.
 
 The settings page and the message of the day get their content from C++ in two different ways:
 
@@ -76,16 +75,13 @@ running. Don't ship such a build.
 
 `npm run typecheck` checks the TypeScript without building.
 
-## Regenerating `pedal.svg`
+## Editing the graphics
 
-```bash
-python3 UiDesign/xd2svg.py "UiDesign/OJD v2.xd" -o WebUI/src/assets/pedal.svg --crop --root Pedal --keep-hidden \
-    --show "Pedal_Housing/*" --show "Poti_*" --show LED_WhiteState --show LED_RedState \
-    --show LP --show Knopf_LP --hide HP --show "Bypass_Off/Knopf_Bypass" --show "Bypass_On/Knopf_Bypass"
-```
+`src/assets/pedal.svg` (the front) and `src/assets/backside.svg` (the back) are the originals: edit them directly, with a
+vector graphics editor or a text editor. `main.ts` looks up the parts of `pedal.svg` by their id, so keep the ids, or
+update them in `main.ts` too. The size and corner radius of the housing are repeated in `src/PedalEdge.ts`.
 
-`--keep-hidden` keeps the HP and `Bypass_On` states in the file (with `display="none"`), because `main.ts` uses
-their backgrounds for the switch animations. If layer names change in the design, update the ids in `main.ts`.
+The jacks aren't part of the graphics. They have to be visible from all sides, so `src/Jacks.ts` builds them.
 
 ## Platform notes
 

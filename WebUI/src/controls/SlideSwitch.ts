@@ -6,7 +6,7 @@ type ToggleState = ReturnType<typeof getToggleState>;
 export interface SlideSwitchElements {
   /** The element that reacts to clicks, usually the group containing everything below */
   clickArea: SVGGElement;
-  /** The background of the state the knob is drawn in, in the design file */
+  /** The background of the state the knob is drawn in, in pedal.svg */
   background: SVGGraphicsElement;
   /** The background of the other state, drawn on top of `background` */
   alternateBackground: SVGGraphicsElement;

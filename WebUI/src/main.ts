@@ -27,7 +27,7 @@ const relayNames = {
 /** The x distance between the two knob positions of the slide switches in pedal.svg */
 const slideSwitchTravel = 26;
 
-/** Looks up an element of the pedal SVG by the id the XD layer name was turned into */
+/** Looks up an element of pedal.svg by its id */
 function element<T extends Element = SVGGElement>(id: string): T {
   const e = document.getElementById(id);
   if (e === null) throw new Error(`pedal.svg has no element with id '${id}'`);
@@ -35,7 +35,7 @@ function element<T extends Element = SVGGElement>(id: string): T {
 }
 
 /**
- * pedal.svg contains each switch state as a separate group, as drawn in the XD file (see UiDesign/README.md). To
+ * pedal.svg contains each switch state as a separate group, as drawn in the original design. To
  * animate them, rearrange them: keep one knob per switch, which can slide, and put both backgrounds on top of each
  * other, so they can be crossfaded.
  */
@@ -99,10 +99,6 @@ svg.removeAttribute('height');
 
 prepareSwitches();
 createControls();
-
-// The jacks have to be visible from all sides when the pedal flips, so 3D ones replace those drawn in the SVG
-element('KLINKE').remove();
-element('Pedal_Housing__KLINKE').remove();
 
 const pedalBody = document.getElementById('pedal-body')!;
 createPedalEdge(pedalBody);
