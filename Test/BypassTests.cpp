@@ -76,8 +76,7 @@ static void prepare (DoublingProcessor& processor, int blockSize)
     TestUtils::process (processor, silence, blockSize);
 }
 
-// Known bug: lastBlockWasBypassed is read by the first block, but never initialised
-TEST_CASE ("The first block isn't faded if the plugin isn't bypassed", "[Bypass][known-bug]")
+TEST_CASE ("The first block isn't faded if the plugin isn't bypassed", "[Bypass]")
 {
     // The processor is created in memory with a known content. A member that isn't initialised keeps that content, so
     // the result must be the same for both values. Both are valid values for a bool.
