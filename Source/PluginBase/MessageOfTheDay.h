@@ -88,10 +88,12 @@ public:
         std::promise<InfoAndUpdate> promisedMessages;
         auto futureMessages = promisedMessages.get_future();
 
-        // Start a background thread to ask the server for a message
-        std::thread ([promisedMsg = std::move (promisedMessages), lastVersion = lastGeneralMessageVersion, this] () mutable
+        // Start a background thread to ask the server for a message. It works with copies of all members it needs, since
+        // this object might be deleted before the server has answered.
+        std::thread ([promisedMsg = std::move (promisedMessages), lastVersion = lastGeneralMessageVersion,
+                      requestURL = url, pluginVersion = currentPluginVersion] () mutable
         {
-            if (auto stream = url.createInputStream (juce::URL::InputStreamOptions (juce::URL::ParameterHandling::inAddress)))
+            if (auto stream = requestURL.createInputStream (juce::URL::InputStreamOptions (juce::URL::ParameterHandling::inAddress)))
             {
                 auto json = juce::JSON::parse (*stream);
 
@@ -108,9 +110,9 @@ public:
 
                 if (!update.isVoid())
                 {
-                    int64_t updateVersion = static_cast<juce::int64> (update.getProperty ("Version", static_cast<juce::int64> (currentPluginVersion)));
+                    int64_t updateVersion = static_cast<juce::int64> (update.getProperty ("Version", static_cast<juce::int64> (pluginVersion)));
 
-                    if (updateVersion > currentPluginVersion && update.hasProperty ("Text") && update.hasProperty ("Link"))
+                    if (updateVersion > pluginVersion && update.hasProperty ("Text") && update.hasProperty ("Link"))
                         messages.updateMessage = makeMessage (updateVersion, update);
                 }
 
