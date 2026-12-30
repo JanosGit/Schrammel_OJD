@@ -84,15 +84,14 @@ TEST_CASE ("Message of the day reports an update", "[MessageOfTheDay]")
     CHECK (messages.generalMessage == nullptr);
 }
 
-// Known bug: the thread running the request accesses the members of the object that started it
-TEST_CASE ("Message of the day can be deleted while a request is running", "[MessageOfTheDay][known-bug]")
+TEST_CASE ("Message of the day can be deleted while a request is running", "[MessageOfTheDay]")
 {
     SingleRequestServer server;
     REQUIRE (server.isListening());
 
     // Reading freed memory doesn't fail reliably. So the deleted object is replaced by another one with a newer plugin
-    // version at the same address: if the request still accesses its deleted owner, it finds the version of the new
-    // object there and doesn't report the update. The memory is static, so it's valid even if the thread is late.
+    // version at the same address: if the request still accessed its deleted owner, it would find the version of the new
+    // object there and not report the update. The memory is static, so it's valid even if the thread is late.
     static std::optional<jb::MessageOfTheDay> messageOfTheDay;
 
     messageOfTheDay.emplace (server.getURL(), 100);

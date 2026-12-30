@@ -48,8 +48,8 @@ public:
 
     ~TestOJD()
     {
-        // The constructor of the processor sends a request to the server. Deleting the processor before it's answered
-        // could crash, see MessageOfTheDayTests.cpp, which would affect all tests here. This can be removed when that is fixed.
+        // The constructor of the processor sends a request to the server on a detached thread. Wait for the answer, so that
+        // the thread isn't still running when the test process exits.
         processor.getMessageOfTheDay (60000);
     }
 
