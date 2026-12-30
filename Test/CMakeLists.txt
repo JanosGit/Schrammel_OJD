@@ -99,4 +99,5 @@ target_link_libraries (OJD-Tests
         juce::juce_recommended_warning_flags
         juce::juce_recommended_config_flags)
 
-catch_discover_tests (OJD-Tests)
+# The default timeout of five seconds for listing the tests might be too short on a busy build machine
+catch_discover_tests (OJD-Tests DISCOVERY_TIMEOUT 60)
