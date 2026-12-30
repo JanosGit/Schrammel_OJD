@@ -1,4 +1,4 @@
-cmake_minimum_required (VERSION 3.16)
+cmake_minimum_required (VERSION 3.22)
 
 #[[
 
@@ -97,8 +97,8 @@ juce_add_plugin (OJD-${format}
         ${web_browser_args}
         ${ARGN})
 
-# We want to compile the plugin with C++14
-target_compile_features (OJD-${format} PRIVATE cxx_std_14)
+# We want to compile the plugin with C++23
+target_compile_features (OJD-${format} PRIVATE cxx_std_23)
 
 if (OJD_WARNINGS_AS_ERRORS)
     target_compile_options (OJD-${format} PRIVATE $<IF:$<CXX_COMPILER_ID:MSVC>,/WX,-Werror>)
