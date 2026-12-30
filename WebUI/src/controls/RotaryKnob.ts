@@ -45,7 +45,7 @@ export class RotaryKnob {
     private readonly popup: HTMLElement,
   ) {
     // Move all children of the knob group into a new inner group. Rotating the inner group with an SVG transform
-    // keeps the translate() of the outer group from the design file intact.
+    // keeps the translate() of the outer group from pedal.svg intact.
     this.rotator = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     this.rotator.append(...Array.from(knob.childNodes));
     knob.append(this.rotator);
