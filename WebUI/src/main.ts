@@ -37,18 +37,18 @@ function element<T extends Element = SVGGElement>(id: string): T {
 function createControls(): void {
   const popup = document.getElementById('value-popup')!;
 
-  new RotaryKnob(getSliderState(relayNames.drive), element('Poti_Drive'), popup);
-  new RotaryKnob(getSliderState(relayNames.tone), element('Poti_Tone'), popup);
-  new RotaryKnob(getSliderState(relayNames.volume), element('Poti_Volume'), popup);
+  new RotaryKnob(getSliderState(relayNames.drive), element('drive-knob'), popup);
+  new RotaryKnob(getSliderState(relayNames.tone), element('tone-knob'), popup);
+  new RotaryKnob(getSliderState(relayNames.volume), element('volume-knob'), popup);
 
   // pedal.svg draws both backgrounds of a switch on top of each other, and the knob in its left position
   new SlideSwitch(
     getToggleState(relayNames.hpLp),
     {
-      clickArea: element('LP'),
-      background: element('Schalter_LP'),
-      alternateBackground: element('Schalter_HP'),
-      knob: element('Knopf_LP'),
+      clickArea: element('hp-lp-switch'),
+      background: element('hp-lp-background-lp'),
+      alternateBackground: element('hp-lp-background-hp'),
+      knob: element('hp-lp-switch-knob'),
       travel: slideSwitchTravel,
     },
     true, // HP
@@ -57,16 +57,16 @@ function createControls(): void {
   new SlideSwitch(
     getToggleState(relayNames.bypass),
     {
-      clickArea: element('Bypass_Off'),
-      background: element('Bypass_BG'),
-      alternateBackground: element('Bypass_On__Bypass_BG'),
-      knob: element('Knopf_Bypass'),
+      clickArea: element('bypass-switch'),
+      background: element('bypass-background-bypassed'),
+      alternateBackground: element('bypass-background-active'),
+      knob: element('bypass-switch-knob'),
       travel: slideSwitchTravel,
     },
     false, // Bypass parameter off: the effect is on
   );
 
-  new Led(getToggleState(relayNames.bypass), element('LED_RedState'), false);
+  new Led(getToggleState(relayNames.bypass), element('led-on'), false);
 
   trackControlParameterIndex();
   showControlHighlights();

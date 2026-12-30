@@ -29,7 +29,7 @@ name used in `main.ts`, and a `Web…ParameterAttachment` connecting it to the p
 connects a `juce::Slider`.
 
 The pedal graphic is `src/assets/pedal.svg`. `main.ts` inlines it into the page, so code can address its layers by id
-(`Poti_Drive`, `Knopf_Bypass`, …) and CSS can animate them:
+(`drive-knob`, `bypass-switch-knob`, …) and CSS can animate them:
 
 - **Knobs** rotate through an SVG `transform` attribute, without a transition, so they follow drags and
   automation without lag.
@@ -78,8 +78,11 @@ running. Don't ship such a build.
 ## Editing the graphics
 
 `src/assets/pedal.svg` (the front) and `src/assets/backside.svg` (the back) are the originals: edit them directly, with a
-vector graphics editor or a text editor. `main.ts` looks up the parts of `pedal.svg` by their id, so keep the ids, or
-update them in `main.ts` too. The size and corner radius of the housing are repeated in `src/PedalEdge.ts`.
+vector graphics editor or a text editor.
+
+`main.ts` looks up the parts of `pedal.svg` by their id, so keep the ids, or update them in `main.ts` too. Ids are
+English, in lower case with hyphens, e.g. `drive-knob-pointer`. They share one namespace with the ids in `index.html`, so
+the two must not overlap. The size and corner radius of the housing are repeated in `src/PedalEdge.ts`.
 
 An editor shows all states at once: both backgrounds of each switch, and the lit LED on top of the unlit one. That's
 intended, the code only shows the current one.
