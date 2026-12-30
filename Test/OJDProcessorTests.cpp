@@ -198,8 +198,7 @@ TEST_CASE ("OJD output doesn't depend on the block size", "[OJD]")
         REQUIRE_THAT (buffer.getSample (0, s), WithinAbs (referenceBuffer.getSample (0, s), 1e-5));
 }
 
-// Known bug: the delay line always delays by one sample
-TEST_CASE ("OJD delays the bypassed signal by the reported latency", "[OJD][Bypass][known-bug]")
+TEST_CASE ("OJD delays the bypassed signal by the reported latency", "[OJD][Bypass]")
 {
     const auto numChannels = GENERATE (1, 2);
     CAPTURE (numChannels);

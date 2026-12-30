@@ -108,8 +108,7 @@ TEST_CASE ("The first block isn't faded if the plugin isn't bypassed", "[Bypass]
     CHECK (TestUtils::toVector (buffer) == std::vector<float> (rampLength, 2.0f));
 }
 
-// Known bug: the delay line always delays by one sample
-TEST_CASE ("The bypassed signal is delayed by the reported latency", "[Bypass][known-bug]")
+TEST_CASE ("The bypassed signal is delayed by the reported latency", "[Bypass]")
 {
     const auto latency = GENERATE (0, 1, 5, 32);
     CAPTURE (latency);
@@ -141,6 +140,29 @@ TEST_CASE ("The bypassed signal is delayed by the reported latency", "[Bypass][k
 
     const auto expected = TestUtils::makeRamp (1, blockSize, blockSize - latency);
     CHECK (TestUtils::toVector (secondBlock) == TestUtils::toVector (expected));
+}
+
+TEST_CASE ("The bypassed signal doesn't contain samples from the last time the bypass was active", "[Bypass]")
+{
+    constexpr int blockSize = rampLength;
+
+    DoublingProcessor processor (32);
+    prepare (processor, blockSize);
+
+    const auto process = [&] (bool bypassed, float value)
+    {
+        processor.setBypassed (bypassed);
+        auto buffer = TestUtils::makeConstant (1, blockSize, value);
+        TestUtils::process (processor, buffer, blockSize);
+        return buffer.getMagnitude (0, blockSize);
+    };
+
+    // The delay line is still in use in the block that fades out of bypass, so it's filled with ones afterwards
+    process (true, 1.0f);
+    process (false, 1.0f);
+
+    CHECK_THAT (process (false, 0.0f), WithinAbs (0.0f, 0.0));
+    CHECK_THAT (process (true, 0.0f),  WithinAbs (0.0f, 0.0));
 }
 
 TEST_CASE ("Switching the bypass fades between the processed and the bypassed signal", "[Bypass]")
