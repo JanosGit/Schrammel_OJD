@@ -52,7 +52,6 @@ jb_add_git_version_info (OJD-Tests)
 target_sources (OJD-Tests
     PRIVATE
         BypassTests.cpp
-        DelayLineTests.cpp
         Main.cpp
         MessageOfTheDayTests.cpp
         OJDProcessorTests.cpp

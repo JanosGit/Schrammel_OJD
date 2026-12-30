@@ -23,7 +23,6 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_dsp/juce_dsp.h>
-#include "DelayLine.h"
 #include "PresetManager.h"
 
 namespace jb
@@ -194,7 +193,7 @@ private:
             juce::dsp::AudioBlock<float> inOutBlock (buffer);
             juce::dsp::AudioBlock<float> bypassBlock (bypassTempBuffer);
 
-            delayLine->processBlock (inOutBlock, bypassBlock);
+            delayLine->process (juce::dsp::ProcessContextNonReplacing<float> (inOutBlock, bypassBlock));
             inOutBlock.copyFrom (bypassBlock);
         }
     }
@@ -215,7 +214,7 @@ private:
         {
             if (fadeIntoBypass) delayLine->reset();
 
-            delayLine->processBlock (inOutBlock, bypassBlock);
+            delayLine->process (juce::dsp::ProcessContextNonReplacing<float> (inOutBlock, bypassBlock));
         }
 
         processBlock (inOutBlock);
@@ -245,7 +244,9 @@ private:
         if (auto delayLineDepth = getLatencySamples())
         {
             auto numChans = getTotalNumOutputChannels();
-            delayLine = std::make_unique<jb::MultichannelDelayLine<float>> (delayLineDepth, numChans);
+            delayLine = std::make_unique<DelayLine> (delayLineDepth);
+            delayLine->prepare (createProcessSpec (numChans));
+            delayLine->setDelay (static_cast<float> (delayLineDepth));
             bypassTempBuffer.setSize (numChans, currentMaxNumSamplesPerBlock);
         }
         else
@@ -281,12 +282,14 @@ private:
     int    currentMaxNumSamplesPerBlock = 0;
     double currentSampleRate = 0.0;
 
-    // Bypass handling
-    juce::AudioProcessorParameter*                bypassParameter;
-    std::unique_ptr<MultichannelDelayLine<float>> delayLine;
-    juce::AudioBuffer<float>                      bypassTempBuffer;
-    bool                                          lastBlockWasBypassed;
-    int                                           bypassRampLen = 128;
+    // Bypass handling. The latency is always a whole number of samples, so the delay line doesn't need to interpolate.
+    using DelayLine = juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None>;
+
+    juce::AudioProcessorParameter* bypassParameter;
+    std::unique_ptr<DelayLine>     delayLine;
+    juce::AudioBuffer<float>       bypassTempBuffer;
+    bool                           lastBlockWasBypassed;
+    int                            bypassRampLen = 128;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PluginAudioProcessorBase)
 };
