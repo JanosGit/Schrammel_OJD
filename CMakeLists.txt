@@ -203,3 +203,11 @@ target_link_libraries (OJD-ALL_FORMATS
         OJD-AU_AU
         OJD-VST3_VST3
         OJD-AAX_AAX)
+
+# The unit tests need Catch2 3 to be installed, so they are off by default. See Test/CMakeLists.txt.
+option (OJD_BUILD_TESTS "Build the unit tests" OFF)
+
+if (OJD_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory (Test)
+endif()
