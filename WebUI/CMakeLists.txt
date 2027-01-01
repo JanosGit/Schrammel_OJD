@@ -3,7 +3,7 @@ cmake_minimum_required (VERSION 3.22)
 #[[
 
 This file is part of the Schrammel OJD audio plugin.
-Copyright (C) 2020  Janos Buttgereit
+Copyright (C) 2026  Janos Buttgereit
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by

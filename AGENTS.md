@@ -68,7 +68,9 @@ After web UI changes, run `npm run build` in `WebUI`. It checks the SVG ids and 
 ## Conventions
 
 - Follow the style of the surrounding code: JUCE formatting (4 spaces, `foo (bar)`, braces on their own line), explicit
-  `juce::` prefix, `#pragma once` and the GPL header in C++ files.
+  `juce::` prefix and `#pragma once` in headers.
+- New source files, including CMake and web UI files, start with the GPL header. Use the current year, not the year of the
+  surrounding files. Keep the original year when moving existing code into a new file.
 - CI builds the plugin with warnings as errors on all three platforms, so don't introduce new ones.
 - Add changes that users notice to the `develop` section of `CHANGELOG.md`.
 - Work is based on `develop`, `master` is the release branch.
