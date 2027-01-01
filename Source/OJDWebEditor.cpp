@@ -45,7 +45,7 @@ static juce::RangedAudioParameter& getParameter (OJDAudioProcessor& proc, const 
 
 //==============================================================================
 OJDWebEditor::OJDWebEditor (OJDAudioProcessor& proc)
-  : jb::PluginEditorBase<contentMinWidth, overallMinHeight> (proc, IsResizable::Yes, UseConstrainer::Yes),
+  : jb::PluginEditorBase<WebUILayout::minWidth, WebUILayout::minHeight> (proc, IsResizable::Yes, UseConstrainer::Yes),
     ojdProcessor (proc),
     webView (juce::WebBrowserComponent::Options()
                  .withBackend (juce::WebBrowserComponent::Options::Backend::webview2)
@@ -61,6 +61,11 @@ OJDWebEditor::OJDWebEditor (OJDAudioProcessor& proc)
                  .withNativeFunction ("getMessageOfTheDay", [this] (const auto&, auto completion) { requestMessageOfTheDay (std::move (completion)); })
                  .withEventListener ("resizeStarted", [this] (const auto&) { webViewBoundsAtResizeStart = webView.getLocalBounds(); })
                  .withEventListener ("resizeDragged", [this] (const auto& details) { resizeFromCorner (details); })
+                 .withEventListener ("presetBarReady", [this] (const auto&) { sendPresetBarState(); })
+                 .withEventListener ("loadPreset", [this] (const auto& details) { ojdProcessor.stateAndPresetManager.loadPreset (details["name"].toString()); })
+                 .withEventListener ("savePreset", [this] (const auto& details) { ojdProcessor.stateAndPresetManager.savePreset (details["name"].toString()); })
+                 .withEventListener ("undo", [this] (const auto&) { ojdProcessor.undoManager.undo(); })
+                 .withEventListener ("redo", [this] (const auto&) { ojdProcessor.undoManager.redo(); })
                  .withResourceProvider ([] (const auto& url) { return getResource (url); })),
     driveAttachment  (getParameter (proc, OJDParameters::Sliders::Drive::id),    driveRelay,  &proc.undoManager),
     toneAttachment   (getParameter (proc, OJDParameters::Sliders::Tone::id),     toneRelay,   &proc.undoManager),
@@ -68,14 +73,8 @@ OJDWebEditor::OJDWebEditor (OJDAudioProcessor& proc)
     hpLpAttachment   (getParameter (proc, OJDParameters::Switches::HpLp::id),    hpLpRelay,   &proc.undoManager),
     bypassAttachment (getParameter (proc, OJDParameters::Switches::Bypass::id),  bypassRelay, &proc.undoManager)
 {
-    // The preset bar is a native component, styled by the LookAndFeel. It uses the font embedded for the web UI.
-    auto sourceCodePro = juce::Typeface::createSystemTypefaceFor (WebUIData::SourceCodeProRegular_ttf,
-                                                                  WebUIData::SourceCodeProRegular_ttfSize);
-    juce::LookAndFeel::getDefaultLookAndFeel().setDefaultSansSerifTypeface (sourceCodePro);
-    setLookAndFeel (&ojdLookAndFeel);
-
-    presetManagerComponent = proc.stateAndPresetManager.createPresetManagerComponent (*this, true);
-    addAndMakeVisible (*presetManagerComponent);
+    proc.stateAndPresetManager.addChangeListener (this);
+    proc.undoManager.addChangeListener (this);
 
     // The web view is a native view, which would cover JUCE's resize corner. The page has its own, see ResizeCorner.ts.
     setResizable (true, false);
@@ -88,22 +87,21 @@ OJDWebEditor::OJDWebEditor (OJDAudioProcessor& proc)
 
 OJDWebEditor::~OJDWebEditor()
 {
-    setLookAndFeel (nullptr);
+    ojdProcessor.undoManager.removeChangeListener (this);
+    ojdProcessor.stateAndPresetManager.removeChangeListener (this);
 }
 
 void OJDWebEditor::constrainedResized()
 {
-    auto bounds = getLocalBounds();
-    presetManagerComponent->setBounds (bounds.removeFromTop (presetManagerComponentHeight));
-    webView.setBounds (bounds);
+    webView.setBounds (getLocalBounds());
 }
 
 void OJDWebEditor::checkBounds (juce::Rectangle<int>& bounds, const juce::Rectangle<int>&, const juce::Rectangle<int>&, bool, bool, bool, bool)
 {
-    auto contentHeight = juce::jmax (contentMinHeight, bounds.getHeight() - presetManagerComponentHeight);
-    auto contentWidth  = juce::jmax (contentMinWidth, juce::roundToInt (static_cast<float> (contentHeight) * contentAspectRatio));
+    auto height        = juce::jmax (WebUILayout::minHeight, bounds.getHeight());
+    auto contentHeight = height - WebUILayout::presetBarHeight;
 
-    bounds.setSize (contentWidth, contentHeight + presetManagerComponentHeight);
+    bounds.setSize (WebUILayout::getWidthForContentHeight (contentHeight), height);
 }
 
 void OJDWebEditor::paint (juce::Graphics& g)
@@ -183,8 +181,21 @@ void OJDWebEditor::resizeFromCorner (const juce::var& details)
     auto height = static_cast<double> (details["height"]) * webViewBoundsAtResizeStart.getHeight();
 
     // This applies the limits in checkBounds
-    setBoundsConstrained (getBounds().withSize (juce::roundToInt (width),
-                                                juce::roundToInt (height) + presetManagerComponentHeight));
+    setBoundsConstrained (getBounds().withSize (juce::roundToInt (width), juce::roundToInt (height)));
+}
+
+void OJDWebEditor::sendPresetBarState()
+{
+    auto& presetManager = ojdProcessor.stateAndPresetManager;
+
+    auto* state = new juce::DynamicObject();
+    state->setProperty ("presets",       presetManager.getPresetList());
+    state->setProperty ("currentPreset", presetManager.getCurrentPresetName());
+    state->setProperty ("isModified",    presetManager.isCurrentPresetModified());
+    state->setProperty ("canUndo",       ojdProcessor.undoManager.canUndo());
+    state->setProperty ("canRedo",       ojdProcessor.undoManager.canRedo());
+
+    webView.emitEventIfBrowserIsVisible ("presetBarState", juce::var (state));
 }
 
 bool OJDWebEditor::SinglePageBrowser::pageAboutToLoad (const juce::String& newURL)

@@ -70,10 +70,34 @@ add_custom_command (OUTPUT ${WEBUI_OUTPUT_FILES}
     COMMENT "Building the web UI"
     VERBATIM)
 
+# The editor needs the size of the window before the page is loaded, so make the values in window-size.css available to
+# the C++ code as WebUILayout.h
+set (WEBUI_WINDOW_SIZE_FILE ${WEBUI_DIR}/src/window-size.css)
+file (READ ${WEBUI_WINDOW_SIZE_FILE} WEBUI_WINDOW_SIZE_CSS)
+
+# Run CMake again when a value has changed
+set_property (DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${WEBUI_WINDOW_SIZE_FILE})
+
+function (webui_read_css_property name unit output_variable)
+    if (NOT WEBUI_WINDOW_SIZE_CSS MATCHES "--${name}: *([0-9]+(\\.[0-9]+)?)${unit};")
+        message (FATAL_ERROR "${WEBUI_WINDOW_SIZE_FILE} has no valid value for --${name}")
+    endif()
+
+    set (${output_variable} ${CMAKE_MATCH_1} PARENT_SCOPE)
+endfunction()
+
+webui_read_css_property (preset-bar-height    "px" WEBUI_PRESET_BAR_HEIGHT)
+webui_read_css_property (content-min-height   "px" WEBUI_CONTENT_MIN_HEIGHT)
+webui_read_css_property (content-aspect-ratio ""   WEBUI_CONTENT_ASPECT_RATIO)
+
+configure_file (WebUILayout.h.in ${CMAKE_CURRENT_BINARY_DIR}/Layout/WebUILayout.h @ONLY)
+
 juce_add_binary_data (OJDWebUIData
     HEADER_NAME WebUIData.h
     NAMESPACE WebUIData
     SOURCES ${WEBUI_OUTPUT_FILES})
+
+target_include_directories (OJDWebUIData INTERFACE ${CMAKE_CURRENT_BINARY_DIR}/Layout)
 
 if (UNIX AND NOT APPLE)
     set_target_properties (OJDWebUIData

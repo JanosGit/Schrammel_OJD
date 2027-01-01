@@ -73,7 +73,7 @@ public:
     PluginAudioProcessorBase ()
      : AudioProcessor        (createBusLayout()),
        parameters            (*this, &undoManager, getAPVTSType(), ParameterProvider::createParameterLayout()),
-       stateAndPresetManager (*this, parameters, ParameterProvider::getPresetManagerParameters(), undoManager),
+       stateAndPresetManager (*this, parameters, ParameterProvider::getPresetManagerParameters()),
        bypassParameter       (parameters.getParameter (ParameterProvider::Bypass::id))
     {
         // The bypass parameter id in your ParameterProvider class is not valid

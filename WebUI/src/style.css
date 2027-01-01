@@ -4,10 +4,9 @@
  * to every element with class slide-switch-knob inside an element that has both slide-switch and alternate.
  */
 
-/*
- * Vite copies the font file into the build output, so it gets embedded into the plugin. The native preset bar uses the
- * embedded file too, see the constructor of OJDWebEditor.
- */
+@import './window-size.css';
+
+/* Vite copies the font file into the build output, so it gets embedded into the plugin. */
 @font-face {
   font-family: 'Source Code Pro';
   src: url('./assets/source-code-pro/SourceCodePro-Regular.ttf') format('truetype');
@@ -18,6 +17,9 @@
   --led-duration: 180ms;
   --view-duration: 250ms;
   --flip-duration: 700ms;
+
+  /* 1 % of the height below the preset bar, whose height is defined in window-size.css. Use this instead of the unit vh, which includes the bar. */
+  --content-vh: calc((100vh - var(--preset-bar-height)) / 100);
 
   /* Text, buttons and the settings icon on the background */
   --foreground: white;
@@ -36,6 +38,10 @@ body {
     linear-gradient(rgba(251, 110, 148, 0.249), rgba(253, 134, 100, 0.53)),
     white;
 
+  /* Keeps the space for the preset bar free */
+  box-sizing: border-box;
+  padding-top: var(--preset-bar-height);
+
   display: flex;
   align-items: center;
   justify-content: center;
@@ -53,10 +59,10 @@ body {
  * - #pedal (front), #settings-page (back) and .pedal-edge are the flat faces the box is made of. The two .jack elements
  *   are attached to its sides.
  *
- * The pedal has 85 % of the window's height, but never gets wider than 85 % of its width.
+ * The pedal has 85 % of the height below the preset bar, but never gets wider than 85 % of its width.
  */
 #pedal-scene {
-  --pedal-height: min(85vh, calc(85vw * 804 / 437));
+  --pedal-height: min(calc(85 * var(--content-vh)), calc(85vw * 804 / 437));
 
   /* The size of one unit of the SVG graphics */
   --unit: calc(var(--pedal-height) / 804);
@@ -64,7 +70,7 @@ body {
 
   width: calc(var(--unit) * 437);
   height: var(--pedal-height);
-  perspective: 250vh;
+  perspective: calc(250 * var(--content-vh));
   transform: translateX(0);
   transition: transform var(--view-duration) ease-in-out;
 }
@@ -321,7 +327,7 @@ body[data-view='message'] #message {
 #settings-button {
   position: absolute;
   left: 90vw;
-  top: 4vh;
+  top: calc(var(--preset-bar-height) + 4 * var(--content-vh));
   width: 8vw;
   height: 8vw;
   padding: 0;
@@ -378,7 +384,7 @@ body[data-view='message'] #settings-button {
   top: 74%;
   width: 70%;
   color: white;
-  font-size: 1.4vh;
+  font-size: calc(1.4 * var(--content-vh));
   line-height: 1.7;
 
   /* Unlike the rest of the UI, this text can be selected, to copy it into a bug report */
@@ -394,10 +400,10 @@ body[data-view='message'] #settings-button {
 
 /* The message */
 #message {
-  left: 5vh;
-  top: 5vh;
-  width: calc(100vw - 10vh);
-  height: 90vh;
+  left: calc(5 * var(--content-vh));
+  top: calc(var(--preset-bar-height) + 5 * var(--content-vh));
+  width: calc(100vw - 10 * var(--content-vh));
+  height: calc(90 * var(--content-vh));
   display: flex;
   flex-direction: column;
   color: var(--foreground);
@@ -413,7 +419,7 @@ body[data-view='message'] #settings-button {
 
 #message-text {
   margin: auto;
-  font-size: 2vh;
+  font-size: calc(2 * var(--content-vh));
   line-height: 1.26;
   text-align: center;
 
@@ -423,22 +429,181 @@ body[data-view='message'] #settings-button {
 
 #message-buttons {
   display: flex;
-  padding-top: 1vh;
+  padding-top: var(--content-vh);
 }
 
 #message-buttons > * {
   flex: 1;
-  margin: 1vh;
+  margin: var(--content-vh);
   padding: 0;
-  height: 6vh;
+  height: calc(6 * var(--content-vh));
   box-sizing: border-box;
   border: 1px solid var(--foreground);
   background: none;
   color: var(--foreground);
-  font: 13px/calc(6vh - 2px) 'Source Code Pro', monospace;
+  font: 13px/calc(6 * var(--content-vh) - 2px) 'Source Code Pro', monospace;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
+}
+
+/* The preset bar, and the menu it opens. They stay on top of the pedal while it flips. */
+#preset-bar,
+#preset-menu {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  background: black;
+  color: white;
+  font-size: 12px;
+}
+
+#preset-bar {
+  top: 0;
+  width: 100%;
+  height: var(--preset-bar-height);
+  display: flex;
+}
+
+#preset-bar button {
+  flex: none;
+  min-width: 20%;
+  margin: 1px;
+  padding: 0 6px;
+  border: 1px solid white;
+  border-radius: 0;
+  background: black;
+  color: white;
+  font: 10px/16px 'Source Code Pro', monospace;
+}
+
+#preset-bar button:disabled {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* Takes the space the other buttons leave */
+#preset-bar #preset-menu-button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+}
+
+#preset-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+/* The arrow: two sides of a small square, turned by 45° */
+#preset-menu-button::after {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin: 0 3px 3px 8px;
+  border: solid white;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+#preset-menu {
+  top: var(--preset-bar-height);
+  min-width: 40%;
+  max-width: 100%;
+  max-height: calc(80 * var(--content-vh));
+  box-sizing: border-box;
+  padding: 4px 0;
+  overflow-y: auto;
+  border: 1px solid white;
+  text-align: center;
+  line-height: 22px;
+}
+
+#preset-menu button {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0 12px 0 24px;
+  overflow: hidden;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: white;
+  font: 12px/22px 'Source Code Pro', monospace;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+/* A tick in the free space to the left of the current preset */
+#preset-menu button[aria-checked='true']::before {
+  content: '✓';
+  display: inline-block;
+  width: 16px;
+  margin-left: -16px;
+}
+
+#preset-menu button:hover,
+#preset-menu button:focus {
+  outline: none;
+  background: #444;
+}
+
+/* The dialog to enter the name of a preset covers the whole window */
+#save-dialog {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0 5vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  font-size: 13px;
+  text-align: center;
+}
+
+#save-name,
+#save-buttons button {
+  height: 30px;
+  box-sizing: border-box;
+  border: 1px solid white;
+  border-radius: 0;
+  background: black;
+  color: white;
+  font: 13px 'Source Code Pro', monospace;
+}
+
+#save-name {
+  margin: 24px 0;
+  padding: 0 8px;
+
+  /* Older versions of WebKit don't allow typing into a text field if its text can't be selected */
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+#save-buttons {
+  display: flex;
+  justify-content: space-between;
+}
+
+#save-buttons button {
+  width: 47%;
+}
+
+#save-buttons button:disabled {
+  opacity: 0.4;
 }
 
 /* The display rules above would otherwise win over the hidden attribute */

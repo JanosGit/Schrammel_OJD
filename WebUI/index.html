@@ -7,6 +7,17 @@
   </head>
   <!-- data-view is the visible view: pedal, settings or message. See Views.ts. -->
   <body class="loading" data-view="pedal">
+    <!-- The bar at the top, see PresetBar.ts -->
+    <div id="preset-bar">
+      <button id="preset-menu-button" type="button" aria-label="Presets" aria-haspopup="menu" aria-expanded="false">
+        <span id="preset-name"></span>
+      </button>
+      <button id="save-preset-button" type="button">Save Preset</button>
+      <button id="redo-button" type="button" disabled>Redo</button>
+      <button id="undo-button" type="button" disabled>Undo</button>
+    </div>
+    <div id="preset-menu" role="menu" hidden></div>
+
     <section id="message">
       <div id="message-scroller"><p id="message-text"></p></div>
       <div id="message-buttons">
@@ -35,6 +46,15 @@
     <button id="settings-button" type="button" aria-label="Settings"><img id="settings-icon" alt="" /></button>
     <div id="resize-corner"></div>
     <div id="value-popup" hidden></div>
+
+    <form id="save-dialog" role="dialog" aria-labelledby="save-title" hidden>
+      <label id="save-title" for="save-name">Save Preset</label>
+      <input id="save-name" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+      <div id="save-buttons">
+        <button id="save-ok" type="submit">OK</button>
+        <button id="save-cancel" type="button">Cancel</button>
+      </div>
+    </form>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
