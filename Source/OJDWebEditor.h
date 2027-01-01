@@ -74,6 +74,12 @@ private:
     /** Called while the resize corner in the page is dragged, with the new size as a factor of the size at the start */
     void resizeFromCorner (const juce::var& details);
 
+    /**
+     * The native function 'savePreset', called with the name of the preset. The page gets an error message to show, or an
+     * empty string if the preset was saved.
+     */
+    void savePreset (const juce::Array<juce::var>& args, juce::WebBrowserComponent::NativeFunctionCompletion completion);
+
     /** Sends the presets and whether there is something to undo or redo to the preset bar in the page */
     void sendPresetBarState();
 

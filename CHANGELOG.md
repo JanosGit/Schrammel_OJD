@@ -4,6 +4,10 @@ develop
 - macOS minimum deployment target is now 10.13 which is required for the web browser.
 - The UI is now drawn using an embedded web browser, with improved look and interactions.
 - The undo and redo buttons are now disabled if there is nothing to undo or redo.
+- Fixed presets with a slash in their name disappearing after a restart. Characters that are not
+  allowed in file names are now rejected when saving a preset.
+- Loading a session no longer creates a preset file if the preset used in the session doesn't exist.
+- Fixed a renamed preset file being shown under its old name, and saved again under it, after loading it.
 - Fixed the bypassed signal being a few samples earlier than the latency reported to the host.
 - Fixed a short level jump when switching the bypass with block sizes above 128 samples.
 - Fixed a possible crash when the plugin was removed before the server had answered the update request.

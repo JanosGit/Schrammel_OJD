@@ -47,9 +47,11 @@ The settings page and the message of the day get their content from C++ in two d
 - **Message of the day** (`src/MessageOfTheDay.ts`): the server's answer can arrive later, so the page calls the native
   function `getMessageOfTheDay` and waits for the result. `Source/OJDMessageOfTheDay.cpp` decides which message to show.
 
-The preset bar (`src/PresetBar.ts`) with the undo and redo buttons only sends events for what the user does. The presets
-and the undo history are managed in C++, by `StateAndPresetManager` and `juce::UndoManager`. When one of them changes,
-`OJDWebEditor` sends an event with the new state of the bar.
+The preset bar (`src/PresetBar.ts`) with the undo and redo buttons only sends events for what the user does. Saving a
+preset calls the native function `savePreset` instead, because it can fail, e.g. if the name contains forbidden
+characters. The save dialog shows the error then. The presets and the undo history are managed in C++, by
+`StateAndPresetManager` and `juce::UndoManager`. When one of them changes, `OJDWebEditor` sends an event with the new
+state of the bar.
 
 The resize corner (`src/ResizeCorner.ts`) is part of the page too, because the web view covers JUCE's own corner. It sends
 events to `OJDWebEditor`, which resizes the editor.

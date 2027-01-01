@@ -585,12 +585,21 @@ body[data-view='message'] #settings-button {
 }
 
 #save-name {
-  margin: 24px 0;
+  margin-top: 24px;
   padding: 0 8px;
 
   /* Older versions of WebKit don't allow typing into a text field if its text can't be selected */
   user-select: text;
   -webkit-user-select: text;
+}
+
+/* Always has space for two lines, so that the buttons don't move when an error appears */
+#save-error {
+  min-height: 32px;
+  margin: 8px 0;
+  color: #ff9d8a;
+  font-size: 12px;
+  line-height: 16px;
 }
 
 #save-buttons {
