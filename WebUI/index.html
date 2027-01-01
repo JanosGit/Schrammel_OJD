@@ -49,7 +49,8 @@
 
     <form id="save-dialog" role="dialog" aria-labelledby="save-title" hidden>
       <label id="save-title" for="save-name">Save Preset</label>
-      <input id="save-name" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+      <input id="save-name" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="save-error" />
+      <div id="save-error" role="alert"></div>
       <div id="save-buttons">
         <button id="save-ok" type="submit">OK</button>
         <button id="save-cancel" type="button">Cancel</button>

@@ -45,7 +45,10 @@ public:
 
     juce::StringArray getPresetList();
 
-    /** The name of the preset loaded or saved last, or an empty string if there was none */
+    /**
+        The name of the preset loaded or saved last, or an empty string if there was none. After restoring a session, a
+        preset with this name doesn't have to exist.
+     */
     juce::String getCurrentPresetName();
 
     /** Returns true if a parameter was changed since the current preset was loaded or saved */
@@ -53,8 +56,12 @@ public:
 
     bool loadPreset (const juce::String& presetName);
 
-    /** Saves the current state as a preset and makes it the current one. An existing preset with this name is replaced. */
-    void savePreset (const juce::String& presetName);
+    /**
+        Saves the current state as a preset and makes it the current one. An existing preset with this name is replaced.
+        Fails with a message for the user if the name contains characters that are not allowed in file names, or if the file
+        can't be written. The current preset stays the same then.
+     */
+    juce::Result savePreset (const juce::String& presetName);
 
     void getStateInformation (juce::MemoryBlock& destData);
     void setStateInformation (const void* data, int sizeInBytes);
@@ -83,7 +90,7 @@ private:
 
     const juce::File findPresetFile (const juce::String& presetNameToLookFor);
 
-    void storePreset (const juce::String& presetName, bool skipIfPresetWithThisNameExists);
+    juce::Result storePreset (const juce::String& presetName);
 
     void presetFilesAvailableChanged();
 

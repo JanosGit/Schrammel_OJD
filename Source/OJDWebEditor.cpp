@@ -63,7 +63,7 @@ OJDWebEditor::OJDWebEditor (OJDAudioProcessor& proc)
                  .withEventListener ("resizeDragged", [this] (const auto& details) { resizeFromCorner (details); })
                  .withEventListener ("presetBarReady", [this] (const auto&) { sendPresetBarState(); })
                  .withEventListener ("loadPreset", [this] (const auto& details) { ojdProcessor.stateAndPresetManager.loadPreset (details["name"].toString()); })
-                 .withEventListener ("savePreset", [this] (const auto& details) { ojdProcessor.stateAndPresetManager.savePreset (details["name"].toString()); })
+                 .withNativeFunction ("savePreset", [this] (const auto& args, auto completion) { savePreset (args, std::move (completion)); })
                  .withEventListener ("undo", [this] (const auto&) { ojdProcessor.undoManager.undo(); })
                  .withEventListener ("redo", [this] (const auto&) { ojdProcessor.undoManager.redo(); })
                  .withResourceProvider ([] (const auto& url) { return getResource (url); })),
@@ -182,6 +182,12 @@ void OJDWebEditor::resizeFromCorner (const juce::var& details)
 
     // This applies the limits in checkBounds
     setBoundsConstrained (getBounds().withSize (juce::roundToInt (width), juce::roundToInt (height)));
+}
+
+void OJDWebEditor::savePreset (const juce::Array<juce::var>& args, juce::WebBrowserComponent::NativeFunctionCompletion completion)
+{
+    const auto result = ojdProcessor.stateAndPresetManager.savePreset (args[0].toString());
+    completion (result.getErrorMessage());
 }
 
 void OJDWebEditor::sendPresetBarState()

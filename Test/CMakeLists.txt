@@ -55,6 +55,7 @@ target_sources (OJD-Tests
         Main.cpp
         MessageOfTheDayTests.cpp
         OJDProcessorTests.cpp
+        PresetManagerTests.cpp
         ToneStackTests.cpp
         WaveshaperTests.cpp
 

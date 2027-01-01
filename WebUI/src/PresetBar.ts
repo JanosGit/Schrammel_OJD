@@ -1,3 +1,5 @@
+import { getNativeFunction } from '@juce-framework/webview';
+
 /** The object created by OJDWebEditor::sendPresetBarState() */
 interface PresetBarState {
   presets: string[];
@@ -16,6 +18,7 @@ const undoButton = document.querySelector<HTMLButtonElement>('#undo-button')!;
 const redoButton = document.querySelector<HTMLButtonElement>('#redo-button')!;
 const saveDialog = document.querySelector<HTMLFormElement>('#save-dialog')!;
 const saveName = document.querySelector<HTMLInputElement>('#save-name')!;
+const saveError = document.getElementById('save-error')!;
 const saveOk = document.querySelector<HTMLButtonElement>('#save-ok')!;
 
 /**
@@ -130,8 +133,12 @@ function handleMenuKey(e: KeyboardEvent): void {
 }
 
 function setupSaveDialog(): void {
-  const updateOkButton = () => {
+  const savePreset = getNativeFunction('savePreset');
+
+  // The error is about the old name, so remove it as soon as the name changes
+  const nameChanged = () => {
     saveOk.disabled = saveName.value.trim() === '';
+    saveError.textContent = '';
   };
 
   const close = () => {
@@ -141,13 +148,13 @@ function setupSaveDialog(): void {
 
   document.getElementById('save-preset-button')!.addEventListener('click', () => {
     saveName.value = state.currentPreset;
-    updateOkButton();
+    nameChanged();
     saveDialog.hidden = false;
     presetBar.inert = true;
     saveName.select();
   });
 
-  saveName.addEventListener('input', updateOkButton);
+  saveName.addEventListener('input', nameChanged);
   document.getElementById('save-cancel')!.addEventListener('click', close);
 
   saveDialog.addEventListener('keydown', (e) => {
@@ -155,10 +162,18 @@ function setupSaveDialog(): void {
   });
 
   // Sent by the OK button as well as by the return key
-  saveDialog.addEventListener('submit', (e) => {
+  saveDialog.addEventListener('submit', async (e) => {
     // By default, a browser sends the content of a form to a server and loads the answer as a new page
     e.preventDefault();
-    window.__JUCE__.backend.emitEvent('savePreset', { name: saveName.value.trim() });
-    close();
+
+    // C++ decides if the name is allowed. If not, the dialog stays open, so that the user can correct the name.
+    const error = (await savePreset(saveName.value.trim())) as string;
+
+    if (error) {
+      saveError.textContent = error;
+      saveName.focus();
+    } else {
+      close();
+    }
   });
 }
