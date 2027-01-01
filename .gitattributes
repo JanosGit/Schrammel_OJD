@@ -1,0 +1,2 @@
+# Use LF line endings on all platforms, in the repository and in the working tree. Git detects binary files itself.
+* text=auto eol=lf

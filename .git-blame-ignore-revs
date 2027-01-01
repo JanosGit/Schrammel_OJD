@@ -1,0 +1,5 @@
+# Commits that git blame should skip, as they only change the formatting. GitHub uses this file automatically. To use it
+# locally, run: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Line endings: Converted all files to LF
+5960a182c989f09eb35ee81d7fb9aa3dc2fae0a0
