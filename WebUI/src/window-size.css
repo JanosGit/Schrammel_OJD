@@ -1,0 +1,16 @@
+/*
+ * The size of the plugin window. The plugin needs it before the page is loaded, so WebUI/CMakeLists.txt reads the values
+ * from this file and generates the C++ header WebUILayout.h. After changing a value, the plugin has to be built again,
+ * even when using the dev server.
+ *
+ * Keep the format: one property per line, lengths in px.
+ */
+:root {
+  --preset-bar-height: 20px;
+
+  /* The content is everything below the preset bar. Its minimum height is the default height, too. */
+  --content-min-height: 568px;
+
+  /* Width divided by height. The window always keeps it when it's resized. */
+  --content-aspect-ratio: 0.5876168224;
+}

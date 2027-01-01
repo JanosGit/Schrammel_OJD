@@ -2,7 +2,8 @@
 
 develop
 - macOS minimum deployment target is now 10.13 which is required for the web browser.
-- The main UI is now drawn using an embedded web browser, with improved look and interactions.
+- The UI is now drawn using an embedded web browser, with improved look and interactions.
+- The undo and redo buttons are now disabled if there is nothing to undo or redo.
 - Fixed the bypassed signal being a few samples earlier than the latency reported to the host.
 - Fixed a short level jump when switching the bypass with block sizes above 128 samples.
 - Fixed a possible crash when the plugin was removed before the server had answered the update request.

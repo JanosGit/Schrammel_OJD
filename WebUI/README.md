@@ -1,8 +1,7 @@
 # OJD web UI
 
-The pedal UI as a web page, shown in a `juce::WebBrowserComponent` by `Source/OJDWebEditor.cpp`. The preset bar
-above it is still a native JUCE component. It's written in TypeScript without a UI framework and bundled by
-[Vite](https://vite.dev).
+The pedal UI as a web page, shown in a `juce::WebBrowserComponent` by `Source/OJDWebEditor.cpp`. It's
+written in TypeScript without a UI framework and bundled by [Vite](https://vite.dev).
 
 ## Requirements
 
@@ -48,13 +47,19 @@ The settings page and the message of the day get their content from C++ in two d
 - **Message of the day** (`src/MessageOfTheDay.ts`): the server's answer can arrive later, so the page calls the native
   function `getMessageOfTheDay` and waits for the result. `Source/OJDMessageOfTheDay.cpp` decides which message to show.
 
+The preset bar (`src/PresetBar.ts`) with the undo and redo buttons only sends events for what the user does. The presets
+and the undo history are managed in C++, by `StateAndPresetManager` and `juce::UndoManager`. When one of them changes,
+`OJDWebEditor` sends an event with the new state of the bar.
+
 The resize corner (`src/ResizeCorner.ts`) is part of the page too, because the web view covers JUCE's own corner. It sends
 events to `OJDWebEditor`, which resizes the editor.
 
+The size of the window is defined in `src/window-size.css`. The plugin needs it before the page is loaded, so CMake reads the
+values from that file and generates the header `WebUILayout.h` for `OJDWebEditor`.
+
 ## Building for the plugin
 
-Vite writes `index.html`, `assets/index.js`, `assets/index.css` and the font and images used by the page. The native
-preset bar uses the embedded font as well, so keep it even if the page stops using it. The names are fixed in
+Vite writes `index.html`, `assets/index.js`, `assets/index.css` and the font and images used by the page. The names are fixed in
 `vite.config.ts` because `CMakeLists.txt` embeds exactly these files into the binary data target `OJDWebUIData`. The
 editor serves them to the web view through `WebBrowserComponent::Options::withResourceProvider`.
 

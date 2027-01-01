@@ -1,0 +1,18 @@
+#pragma once
+
+/** The size of the plugin window, generated from WebUI/src/window-size.css by WebUI/CMakeLists.txt. Don't edit this file. */
+namespace WebUILayout
+{
+    inline constexpr auto presetBarHeight    = @WEBUI_PRESET_BAR_HEIGHT@;
+    inline constexpr auto contentMinHeight   = @WEBUI_CONTENT_MIN_HEIGHT@;
+    inline constexpr auto contentAspectRatio = @WEBUI_CONTENT_ASPECT_RATIO@;
+
+    constexpr int getWidthForContentHeight (int contentHeight)
+    {
+        return static_cast<int> (static_cast<double> (contentHeight) * contentAspectRatio + 0.5);
+    }
+
+    /** The minimum size of the whole window, including the preset bar. This is the default size, too. */
+    inline constexpr auto minWidth  = getWidthForContentHeight (contentMinHeight);
+    inline constexpr auto minHeight = presetBarHeight + contentMinHeight;
+}

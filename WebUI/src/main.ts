@@ -8,6 +8,7 @@ import { SlideSwitch } from './controls/SlideSwitch';
 import { createJacks } from './Jacks';
 import { showMessageOfTheDay } from './MessageOfTheDay';
 import { createPedalEdge } from './PedalEdge';
+import { setupPresetBar } from './PresetBar';
 import { setupResizeCorner } from './ResizeCorner';
 import { setupSettingsPage } from './SettingsPage';
 import './style.css';
@@ -88,6 +89,7 @@ const pedalBody = document.getElementById('pedal-body')!;
 createPedalEdge(pedalBody);
 createJacks(pedalBody);
 
+setupPresetBar();
 setupSettingsPage();
 setupResizeCorner();
 void showMessageOfTheDay();

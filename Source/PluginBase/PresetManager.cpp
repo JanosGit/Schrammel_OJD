@@ -31,11 +31,9 @@ namespace jb
 {
 StateAndPresetManager::StateAndPresetManager (juce::AudioProcessor& processorToControl,
                                               juce::AudioProcessorValueTreeState& apvts,
-                                              juce::StringArray&& managedParameters,
-                                              juce::UndoManager& undoManagerToUse)
-  : processor   (processorToControl),
-    undoManager (undoManagerToUse),
-    parameters  (apvts)
+                                              juce::StringArray&& managedParameters)
+  : processor  (processorToControl),
+    parameters (apvts)
 {
     if (!presetDirectory.exists())
         presetDirectory.createDirectory();
@@ -67,16 +65,6 @@ StateAndPresetManager::~StateAndPresetManager()
     allManagers.removeAllInstancesOf (this);
 }
 
-std::unique_ptr<PresetManagerComponent> StateAndPresetManager::createPresetManagerComponent (juce::Component& editor, bool withUndoRedoButtons)
-{
-    // Only one preset manager component can be active at the same time
-    jassert (presetManagerComponent == nullptr);
-
-    presetManagerComponent = new PresetManagerComponent (editor, this, withUndoRedoButtons);
-
-    return std::unique_ptr<PresetManagerComponent> (presetManagerComponent);
-}
-
 bool StateAndPresetManager::loadPreset (const juce::String& presetName)
 {
     juce::ScopedLock localScopedLock (localResourcesLock);
@@ -91,10 +79,20 @@ bool StateAndPresetManager::loadPreset (const juce::String& presetName)
 
         juce::ScopedValueSetter<bool> vs (presetLoadingInProgress, true);
         setStateInformation (file.getData(), int (file.getSize()));
+        sendChangeMessage();
         return true;
     }
 
     return false;
+}
+
+void StateAndPresetManager::savePreset (const juce::String& presetName)
+{
+    juce::ScopedValueSetter<bool> vs (presetLoadingInProgress, true);
+
+    currentPresetWasModified = false;
+    storePreset (presetName, false);
+    loadPreset (presetName);
 }
 
 void StateAndPresetManager::storePreset (const juce::String& presetName, bool skipIfPresetWithThisNameExists)
@@ -105,6 +103,7 @@ void StateAndPresetManager::storePreset (const juce::String& presetName, bool sk
         return;
 
     currentPresetName = presetName;
+    sendChangeMessage();
 
     juce::MemoryBlock newPresetFileContent;
     getStateInformation (newPresetFileContent);
@@ -168,12 +167,13 @@ void StateAndPresetManager::presetFilesAvailableChanged()
     for (auto& presetFile : presetFilesAvailable)
         presets.emplace_back (std::make_pair (presetFile.getFileNameWithoutExtension(), presetFile));
 
-    if (presetManagerComponent != nullptr)
-        presetManagerComponent->presetsAvailableChanged();
+    sendChangeMessage();
 }
 
 juce::StringArray StateAndPresetManager::getPresetList()
 {
+    juce::ScopedLock scopedLock (localResourcesLock);
+
     juce::StringArray presetList;
     presetList.ensureStorageAllocated (int (presets.size()));
 
@@ -181,6 +181,12 @@ juce::StringArray StateAndPresetManager::getPresetList()
         presetList.add (preset.first);
 
     return presetList;
+}
+
+juce::String StateAndPresetManager::getCurrentPresetName()
+{
+    juce::ScopedLock scopedLock (localResourcesLock);
+    return currentPresetName;
 }
 
 void StateAndPresetManager::getStateInformation (juce::MemoryBlock& destData)
@@ -226,10 +232,7 @@ void StateAndPresetManager::modifiedCurrentPreset ()
         return;
 
     currentPresetWasModified = true;
-    currentPresetName = "***" + currentPresetName;
-
-    if (presetManagerComponent != nullptr)
-        presetManagerComponent->modifiedCurrentPreset();
+    sendChangeMessage();
 }
 
 const File StateAndPresetManager::presetDirectory = File::getSpecialLocation (File::SpecialLocationType::userApplicationDataDirectory)
@@ -243,174 +246,5 @@ const juce::Identifier              StateAndPresetManager::presetNameID ("Preset
 juce::Array<juce::File>             StateAndPresetManager::presetFilesAvailable;
 juce::Array<StateAndPresetManager*> StateAndPresetManager::allManagers;
 juce::CriticalSection               StateAndPresetManager::sharedResourcesLock;
-
-
-PresetManagerComponent::PresetManagerComponent (juce::Component& editorToOverlayWithSaveDialogue,
-                                                jb::StateAndPresetManager* managerToReferTo,
-                                                bool withRedoUndoButtons)
-  : hasRedoUndoButtons (withRedoUndoButtons),
-    editor             (editorToOverlayWithSaveDialogue),
-    manager            (*managerToReferTo)
-{
-    // triggers the preset list to become filled initially
-    presetsAvailableChanged();
-
-    addAndMakeVisible (saveButton);
-    addAndMakeVisible (presetMenu);
-
-    saveButton.onClick = [this]()
-    {
-        saveComponent = new SaveComponent (this);
-    };
-
-    presetMenu.onChange = [this]()
-    {
-        if (presetMenu.getSelectedId() == 0)
-            return;
-
-        auto presetName = presetMenu.getText();
-        manager.loadPreset (presetName);
-    };
-
-    if (hasRedoUndoButtons)
-    {
-        undoButton = std::make_unique<juce::TextButton> ("Undo");
-        redoButton = std::make_unique<juce::TextButton> ("Redo");
-
-        addAndMakeVisible (*undoButton);
-        addAndMakeVisible (*redoButton);
-
-        undoButton->onClick = [this]() { manager.undoManager.undo(); };
-        redoButton->onClick = [this]() { manager.undoManager.redo(); };
-    }
-}
-
-void PresetManagerComponent::paint (juce::Graphics& g)
-{
-    g.fillAll (juce::Colours::black);
-}
-
-void PresetManagerComponent::resized()
-{
-    auto bounds = getLocalBounds();
-    auto buttonWidth = proportionOfWidth (0.2f);
-
-    if (hasRedoUndoButtons)
-    {
-        undoButton->setBounds (bounds.removeFromRight (buttonWidth).reduced (1));
-        redoButton->setBounds (bounds.removeFromRight (buttonWidth).reduced (1));
-    }
-
-    saveButton.setBounds (bounds.removeFromRight (buttonWidth).reduced (1));
-    presetMenu.setBounds (bounds.reduced (1));
-}
-
-PresetManagerComponent::~PresetManagerComponent()
-{
-    // In case a save dialogue is open, remove it
-    if (auto *comp = saveComponent.getComponent())
-        delete comp;
-
-    // To make sure no one currently talks to the component
-    juce::ScopedLock scopedLock (manager.localResourcesLock);
-    manager.presetManagerComponent = nullptr;
-}
-
-void PresetManagerComponent::presetsAvailableChanged()
-{
-    auto presetList = manager.getPresetList();
-
-    presetMenu.clear (juce::dontSendNotification);
-    presetMenu.addItemList (presetList, 1);
-    presetMenu.setText (manager.currentPresetName);
-}
-
-void PresetManagerComponent::modifiedCurrentPreset()
-{
-    // This has to be executed on the message thread
-    juce::MessageManager::callAsync ([safeThis = SafePointer<PresetManagerComponent> (this)]
-    {
-        if (auto* presetManagerComponent = safeThis.getComponent())
-            presetManagerComponent->presetMenu.setText (presetManagerComponent->manager.currentPresetName);
-    });
-}
-
-PresetManagerComponent::SaveComponent::SaveComponent (PresetManagerComponent* parent) : presetManagerComponent (parent)
-{
-    editor.onTextChange = [this]()
-    {
-        saveButton.setEnabled (!editor.isEmpty());
-    };
-
-    saveButton.onClick = [this]()
-    {
-        auto presetName = editor.getText();
-
-        if (presetName.isEmpty())
-            return;
-
-        if (auto* comp = presetManagerComponent.getComponent())
-        {
-            juce::ScopedValueSetter<bool> sv (comp->manager.presetLoadingInProgress, true);
-
-            comp->manager.currentPresetWasModified = false;
-            comp->manager.storePreset (presetName);
-            comp->manager.loadPreset (presetName);
-
-            comp->presetsAvailableChanged();
-            comp->editor.removeChildComponent (this);
-        }
-        delete this;
-    };
-
-    cancelButton.onClick = [this]()
-    {
-        if (auto* comp = presetManagerComponent.getComponent())
-            comp->editor.removeChildComponent (this);
-
-        delete this;
-    };
-
-    addAndMakeVisible (editor);
-    addAndMakeVisible (saveButton);
-    addAndMakeVisible (cancelButton);
-
-    setOpaque (true);
-
-    // Add our component to the editor
-    parent->editor.addAndMakeVisible (this);
-
-    setBounds (parent->editor.getBounds());
-
-    // If this is a preset that modified, the three *** have to be removed prior to saving
-    auto nCharsToRemove = parent->manager.currentPresetWasModified ? 3 : 0;
-
-    editor.setText (parent->presetMenu.getText().substring (nCharsToRemove));
-}
-
-void PresetManagerComponent::SaveComponent::paint (juce::Graphics& g)
-{
-    g.fillAll (juce::Colours::black.withAlpha (0.9f));
-    g.setColour (juce::Colours::white);
-
-    auto bounds = getLocalBounds().withTrimmedBottom (proportionOfHeight (0.66f));
-
-    g.drawText ("Save Preset", bounds, juce::Justification::centred);
-}
-
-void PresetManagerComponent::SaveComponent::resized()
-{
-    const auto sideTrim = proportionOfWidth (0.05f);
-    auto bounds = getLocalBounds().withTrimmedTop (proportionOfHeight (0.33f))
-                                  .withTrimmedLeft (sideTrim)
-                                  .withTrimmedRight (sideTrim);
-
-    editor.setBounds (bounds.removeFromTop (proportionOfHeight (0.33f)).withSizeKeepingCentre (bounds.getWidth(), 30));
-
-    bounds = bounds.withSizeKeepingCentre (bounds.getWidth(), 30);
-
-    saveButton.setBounds (bounds.removeFromLeft (bounds.proportionOfWidth (0.5f)).withTrimmedRight (sideTrim));
-    cancelButton.setBounds (bounds.withTrimmedLeft (sideTrim));
-}
 
 }
