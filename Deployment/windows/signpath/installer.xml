@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+
+  <!-- The zip file is created by actions/upload-artifact -->
+  <zip-file>
+    <!-- Inno Setup fills up the metadata strings with trailing spaces: the product name to 60 characters, the product
+         version to 50. SignPath compares them exactly, so the spaces are needed here. The number of spaces after the
+         version is correct for five character versions like 0.9.9, remove one for e.g. 0.10.0 -->
+    <pe-file path="Install OJD.exe"
+             product-name="OJD                                                         "
+             product-version="${version}                                             ">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

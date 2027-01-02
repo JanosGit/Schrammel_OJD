@@ -1,6 +1,11 @@
+; The version is defined in the top level CMakeLists.txt, the CI build passes it on to the installer
+#ifndef OJDVersion
+  #error Pass the version on the command line, e.g. iscc /DOJDVersion=0.9.9 "OJD Installer.iss"
+#endif
+
 [Setup]
 AppName=OJD
-AppVersion=0.9.9
+AppVersion={#OJDVersion}
 DefaultDirName={commoncf64}
 DefaultGroupName=OJD
 OutputBaseFilename="Install OJD" 

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+
+  <!-- The zip file is created by actions/upload-artifact -->
+  <zip-file>
+    <pe-file-set product-name="OJD" product-version="${version}">
+      <include path="VST3/OJD.vst3/Contents/x86_64-win/OJD.vst3" />
+      <include path="AAX/OJD.aaxplugin/Contents/x64/OJD.aaxplugin" />
+      <for-each>
+        <authenticode-sign />
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>
