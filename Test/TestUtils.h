@@ -30,7 +30,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 namespace TestUtils
 {
 
-/** Creates a buffer with the values offset + 1, offset + 2, ..., so that each sample can be identified */
+/** Creates a buffer with the values offset + 1, offset + 2, ..., so that each sample can be identified. */
 inline juce::AudioBuffer<float> makeRamp (int numChannels, int numSamples, int offset = 0)
 {
     juce::AudioBuffer<float> buffer (numChannels, numSamples);
@@ -73,7 +73,7 @@ inline juce::AudioBuffer<float> makeSine (int numChannels, int numSamples, doubl
     return buffer;
 }
 
-/** Processes the buffer in place, split into blocks of blockSize samples */
+/** Processes the buffer in place, split into blocks of blockSize samples. */
 inline void process (juce::dsp::ProcessorBase& processor, juce::AudioBuffer<float>& buffer, int blockSize)
 {
     juce::dsp::AudioBlock<float> wholeBuffer (buffer);
@@ -86,7 +86,7 @@ inline void process (juce::dsp::ProcessorBase& processor, juce::AudioBuffer<floa
     }
 }
 
-/** Processes the buffer in place, split into blocks of blockSize samples */
+/** Processes the buffer in place, split into blocks of blockSize samples. */
 inline void process (juce::AudioProcessor& processor, juce::AudioBuffer<float>& buffer, int blockSize)
 {
     juce::MidiBuffer midi;
@@ -105,7 +105,7 @@ inline std::vector<float> toVector (const juce::AudioBuffer<float>& buffer, int 
     return { samples, samples + buffer.getNumSamples() };
 }
 
-/** Evaluates the frequency response of an impulse response at a single frequency */
+/** Evaluates the frequency response of an impulse response at a single frequency. */
 inline std::complex<double> frequencyResponse (const juce::AudioBuffer<float>& impulseResponse, double frequency, double sampleRate)
 {
     std::complex<double> sum;

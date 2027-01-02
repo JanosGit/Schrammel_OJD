@@ -24,19 +24,19 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 #include <optional>
 #include "OJDProcessor.h"
 
-/** A message shown to the user when the editor is opened */
+/** A message shown to the user when the editor is opened. */
 struct OJDMessage
 {
     juce::String text;
     juce::URL link;
 };
 
-/**
- * Returns the message to show, if there is one: a welcome message when the plugin is used for the first time, an
- * update notice or a general message from the server. Remembers which messages were returned, so call it only when
- * the message is really going to be shown.
- *
- * Waits up to timeoutMilliseconds for the server's answer. With a timeout of 0 it returns immediately, so it can be
- * called repeatedly without blocking the message thread.
+/** Returns the message to show, if there is one.
+
+    This is a welcome message when the plugin is used for the first time, an update notice or a general message from the
+    server. Remembers which messages were returned, so call it only when the message is really going to be shown.
+
+    Waits up to timeoutMilliseconds for the server's answer. With a timeout of 0 it returns immediately, so it can be
+    called repeatedly without blocking the message thread.
  */
 std::optional<OJDMessage> getMessageToShow (OJDAudioProcessor& processor, int timeoutMilliseconds);

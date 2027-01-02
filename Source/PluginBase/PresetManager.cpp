@@ -87,9 +87,10 @@ bool StateAndPresetManager::loadPreset (const juce::String& presetName)
     return false;
 }
 
-/**
- * Preset names are used as file names. A slash would put the file into a subfolder, where it isn't found again. The other
- * characters are only forbidden on Windows, but are rejected everywhere so that presets can be shared between platforms.
+/** The characters that are not allowed in preset names, as these are used as file names.
+
+    A slash would put the file into a subfolder, where it isn't found again. The other characters are only forbidden on
+    Windows, but are rejected everywhere so that presets can be shared between platforms.
  */
 static const juce::String forbiddenCharacters = "/\\:*?\"<>|";
 

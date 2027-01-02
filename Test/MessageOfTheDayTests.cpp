@@ -24,7 +24,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 #include <juce_core/juce_core.h>
 #include "PluginBase/MessageOfTheDay.h"
 
-/** Accepts a single HTTP request on localhost and leaves it to the test when it's answered */
+/** Accepts a single HTTP request on localhost and leaves it to the test when it's answered. */
 class SingleRequestServer
 {
 public:
@@ -34,7 +34,7 @@ public:
 
     juce::URL getURL() const { return juce::URL ("http://127.0.0.1:" + juce::String (listener.getBoundPort()) + "/motd.json"); }
 
-    /** Blocks until the request has arrived. Returns false if that takes too long */
+    /** Blocks until the request has arrived. Returns false if that takes too long. */
     bool waitForRequest()
     {
         if (listener.waitUntilReady (true, 10000) != 1)

@@ -28,42 +28,41 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 namespace jb
 {
 
-/**
- * You need to pass in a class containing two static functions:
- * - juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout() which returns the
- *   ParameterLayout object representing the parameters of your plugin.
- * - juce::StringArray getPresetManagerParameters() which returns an array of parameter ids that
- *   trigger the preset manager to mark a preset as "dirty"
- *
- * Furthermore it has to contain the netsted struct "Bypass", containing a static "id" string to identify
- * the parameter ID of the bypass parameter to be exposed to the host.
- *
- * Example:
- *
- * @code
- * struct MyPluginParameters
- * {
- *     struct Bypass
- *     {
- *         static const juce::String id;
- *     }
- *
- *     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
- *     {
- *         return
- *         {
- *             std::make_unique<AudioParameterFloat> ("a", "Parameter A", NormalisableRange<float> (-100.0f, 100.0f), 0),
- *             std::make_unique<AudioParameterInt>   ("b", "Parameter B", 0, 5, 2)
- *         };
- *     }
- *
- *     static juce::StringArray getPresetManagerParameters()
- *     {
- *         return { "a", "b" };
- *     }
- * }
- *   @endcode
- *
+/** Base class for a plugin processor with parameter, preset and bypass handling.
+
+    You need to pass in a class containing two static functions:
+
+    - juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout() which returns the ParameterLayout object
+      representing the parameters of your plugin.
+    - juce::StringArray getPresetManagerParameters() which returns an array of parameter ids that trigger the preset
+      manager to mark a preset as "dirty".
+
+    Furthermore it has to contain the nested struct "Bypass", containing a static "id" string to identify the parameter
+    ID of the bypass parameter to be exposed to the host.
+
+    @code
+    struct MyPluginParameters
+    {
+        struct Bypass
+        {
+            static const juce::String id;
+        }
+
+        static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
+        {
+            return
+            {
+                std::make_unique<AudioParameterFloat> ("a", "Parameter A", NormalisableRange<float> (-100.0f, 100.0f), 0),
+                std::make_unique<AudioParameterInt>   ("b", "Parameter B", 0, 5, 2)
+            };
+        }
+
+        static juce::StringArray getPresetManagerParameters()
+        {
+            return { "a", "b" };
+        }
+    }
+    @endcode
  */
 template <class ParameterProvider>
 class PluginAudioProcessorBase : public juce::AudioProcessor
@@ -80,40 +79,40 @@ public:
         jassert (bypassParameter != nullptr);
     }
 
-    /** An initialization call that will concatenate prepareToPlay and numChannelsChanged */
+    /** An initialization call that will concatenate prepareToPlay and numChannelsChanged. */
     virtual void prepareResources (bool sampleRateChanged, bool maxBlockSizeChanged, bool numChannelsChanged) = 0;
     virtual void processBlock (juce::dsp::AudioBlock<float>& block) = 0;
 
-    /**
-     * The audio processor has a processBlock overload with double buffers. This declaration silences shadowing warnings
-     * and allows us to still override the double version if we want to.
+    /** Keeps the processBlock overload with double buffers of the audio processor visible.
+
+        This declaration silences shadowing warnings and allows us to still override the double version if we want to.
      */
     using AudioProcessor::processBlock;
 
-    /** Same as above for the double version of processBlockBypassed */
+    /** Same as above for the double version of processBlockBypassed. */
     using AudioProcessor::processBlockBypassed;
 
-    /** Most plugins should not need this anyway */
+    /** Most plugins should not need this anyway. */
     virtual void releaseResources() override {}
 
-    /** Can be overridden if MIDI is needed */
+    /** Can be overridden if MIDI is needed. */
     virtual bool acceptsMidi()  const override { return JucePlugin_WantsMidiInput; }
     virtual bool producesMidi() const override { return JucePlugin_ProducesMidiOutput; }
     virtual bool isMidiEffect() const override { return JucePlugin_IsMidiEffect; }
 
-    /** Should be overriden for plugins like reverb & delay */
+    /** Should be overridden for plugins like reverb & delay. */
     virtual double getTailLengthSeconds() const override { return 0.0; }
 
-    /** Can be overriden if programs are supported */
+    /** Can be overridden if programs are supported. */
     virtual int getNumPrograms()                              override { return 1; }
     virtual int getCurrentProgram()                           override { return 0; }
     virtual void setCurrentProgram (int)                      override {}
     virtual const juce::String getProgramName (int)           override { return {}; }
     virtual void changeProgramName (int, const juce::String&) override {}
 
-    /**
-     * This default implementation only reports a mono in- and output to the host. Override its return value if
-     * you need more.
+    /** This default implementation only reports a mono in- and output to the host.
+
+        Override its return value if you need more.
      */
     virtual juce::AudioProcessor::BusesProperties createBusLayout()
     {
@@ -125,9 +124,10 @@ public:
 
     int getMaxNumSamplesPerBlock() { return currentMaxNumSamplesPerBlock; }
 
-    /**
-     * Creates a dsp::ProcessSpec object containig the current processors sampleRate, the current processors max number
-     * of samples per block and the number of channels passed to the function
+    /** Creates a dsp::ProcessSpec object for the current settings of the processor.
+
+        It contains the current processor's sampleRate, the current processor's max number of samples per block and the
+        number of channels passed to the function.
      */
     juce::dsp::ProcessSpec createProcessSpec (int numChannels)
     {

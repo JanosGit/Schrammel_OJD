@@ -209,7 +209,7 @@ void OJDAudioProcessor::parameterChanged (const juce::String& parameterID, float
 }
 
 //==============================================================================
-// This creates new instances of the plugin..
+/** This creates new instances of the plugin. */
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
     return new OJDAudioProcessor();

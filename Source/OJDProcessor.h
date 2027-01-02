@@ -53,9 +53,9 @@ public:
 
     juce::AudioProcessorEditor* createEditor() override;
 
-    /**
-     * Returns a InfoAndUpdate struct if a message has received from the server before the timeout occured or
-     * std::nullopt if either the server didn't respond (yet) or the message has already been displayed
+    /** Returns an InfoAndUpdate struct if a message has been received from the server before the timeout occurred.
+
+        Returns std::nullopt if either the server didn't respond (yet) or the message has already been displayed.
      */
     std::optional<jb::MessageOfTheDay::InfoAndUpdate> getMessageOfTheDay (int timeoutMilliseconds);
 

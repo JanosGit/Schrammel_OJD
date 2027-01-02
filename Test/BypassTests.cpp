@@ -44,7 +44,7 @@ struct TestParameters
     static juce::StringArray getPresetManagerParameters() { return {}; }
 };
 
-/** A processor that doubles its input, so that processed and bypassed samples can be told apart */
+/** A processor that doubles its input, so that processed and bypassed samples can be told apart. */
 class DoublingProcessor : public jb::PluginAudioProcessorBase<TestParameters>
 {
 public:
@@ -67,7 +67,7 @@ private:
 
 constexpr int rampLength = 128;
 
-/** Prepares the processor and processes a silent block, so that no fade is pending */
+/** Prepares the processor and processes a silent block, so that no fade is pending. */
 static void prepare (DoublingProcessor& processor, int blockSize)
 {
     static_cast<juce::AudioProcessor&> (processor).prepareToPlay (44100.0, blockSize);

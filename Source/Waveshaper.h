@@ -26,9 +26,9 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 class Waveshaper : public juce::dsp::ProcessorBase
 {
 public:
-    /**
-     * This is where the magic happens :D
-     * A function object instead of a function pointer, so that the compiler can inline it into the processing loop.
+    /** This is where the magic happens :D
+
+        A function object instead of a function pointer, so that the compiler can inline it into the processing loop.
      */
     struct TransferFunction
     {

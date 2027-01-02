@@ -27,11 +27,10 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 namespace jb
 {
 
-/**
- * Stores and restores the state of a plugin and manages its presets, which are files in the presetDirectory.
- *
- * It sends a change message when the list of presets, the current preset or its modified state have changed, so that an
- * editor can update its preset menu.
+/** Stores and restores the state of a plugin and manages its presets, which are files in the presetDirectory.
+
+    It sends a change message when the list of presets, the current preset or its modified state have changed, so that
+    an editor can update its preset menu.
  */
 class StateAndPresetManager : public  juce::ChangeBroadcaster,
                               private juce::AudioProcessorValueTreeState::Listener
@@ -45,21 +44,21 @@ public:
 
     juce::StringArray getPresetList();
 
-    /**
-        The name of the preset loaded or saved last, or an empty string if there was none. After restoring a session, a
-        preset with this name doesn't have to exist.
+    /** Returns the name of the preset loaded or saved last, or an empty string if there was none.
+
+        After restoring a session, a preset with this name doesn't have to exist.
      */
     juce::String getCurrentPresetName();
 
-    /** Returns true if a parameter was changed since the current preset was loaded or saved */
+    /** Returns true if a parameter was changed since the current preset was loaded or saved. */
     bool isCurrentPresetModified() const { return currentPresetWasModified; }
 
     bool loadPreset (const juce::String& presetName);
 
-    /**
-        Saves the current state as a preset and makes it the current one. An existing preset with this name is replaced.
-        Fails with a message for the user if the name contains characters that are not allowed in file names, or if the file
-        can't be written. The current preset stays the same then.
+    /** Saves the current state as a preset and makes it the current one.
+
+        An existing preset with this name is replaced. Fails with a message for the user if the name contains characters
+        that are not allowed in file names, or if the file can't be written. The current preset stays the same then.
      */
     juce::Result savePreset (const juce::String& presetName);
 

@@ -27,13 +27,14 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 namespace jb
 {
 
-/** Base class for a plugin editor with some useful basic things ready:
-    - It is designed with resizable plugin editors in mind. If IsResizable::Yes is passed to the constructor
-      it will set up a connection to your processors value tree to (re)store the size and will make the editor
-      resizable by a bottom right resizer component
-    - It inherits juce::ComponentBoundsConstrainer and applies itself as the constrainer to the editor if desired.
-      For custom constraints, you can e.g. override checkBounds and can expect that all resize operations are
-      constrained by it
+/** Base class for a plugin editor with some useful basic things ready.
+
+    - It is designed with resizable plugin editors in mind. If IsResizable::Yes is passed to the constructor it will set up
+      a connection to your processor's value tree to (re)store the size and will make the editor resizable by a bottom
+      right resizer component.
+    - It inherits juce::ComponentBoundsConstrainer and applies itself as the constrainer to the editor if desired. For
+      custom constraints, you can e.g. override checkBounds and can expect that all resize operations are constrained by
+      it.
  */
 template <int defaultWidth, int defaultHeight>
 class PluginEditorBase : public juce::AudioProcessorEditor,
@@ -78,27 +79,29 @@ public:
         }
     }
 
-    /** Call this as the last thing in your editors constructor to restore it's size from the value tree or apply
-        the default size if this is a fresh instance
+    /** Call this as the last thing in your editor's constructor to restore its size.
+
+        The size is taken from the value tree. If this is a fresh instance, the default size is applied.
      */
     void restoreSizeFromState()
     {
         setSize (lastUIWidth.getValue(), lastUIHeight.getValue());
     }
 
-    /** If you chose to use a non-resizable editor call this to apply the default size instead */
+    /** If you chose to use a non-resizable editor call this to apply the default size instead. */
     void setDefaultSize()
     {
         setSize (defaultWidth, defaultHeight);
     }
 
-    /** Override this to handle your resizing work just as you'd do in the normal resized callback. You can be sure
-        that the new size matches all constrains you imposed and that the new size will be stored so that re-opening
-        the editor will restore the last size
+    /** Override this to handle your resizing work just as you'd do in the normal resized callback.
+
+        You can be sure that the new size matches all constraints you imposed and that the new size will be stored so
+        that re-opening the editor will restore the last size.
      */
     virtual void constrainedResized() = 0;
 
-    /** To be called by the processor to add a subtree to the plugin state that contains GUI-related information */
+    /** To be called by the processor to add a subtree to the plugin state that contains GUI-related information. */
     static const juce::ValueTree createUIStateSubtree()
     {
         return juce::ValueTree (uiStateTreeType,

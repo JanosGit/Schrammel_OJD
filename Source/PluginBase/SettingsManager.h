@@ -51,7 +51,11 @@ public:
 
     JUCE_DECLARE_SINGLETON (SettingsManager, false)
 private:
-    /** Not a static member, as it depends on StateAndPresetManager::presetDirectory, which is initialised in another file */
+    /** Returns the file the settings are stored in.
+
+        Not a static member, as it depends on StateAndPresetManager::presetDirectory, which is initialised in another
+        file.
+     */
     static juce::File getSettingsFile();
 
     nlohmann::json settings;

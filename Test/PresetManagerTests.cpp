@@ -25,9 +25,10 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 
 using Catch::Matchers::WithinAbs;
 
-/**
- * Starts each test without any presets. This deletes files, but never the presets of an installed OJD: Test/CMakeLists.txt
- * sets JucePlugin_Manufacturer to a path in the build folder, so the tests have their own preset folder there.
+/** Starts each test without any presets.
+
+    This deletes files, but never the presets of an installed OJD: Test/CMakeLists.txt sets JucePlugin_Manufacturer to a
+    path in the build folder, so the tests have their own preset folder there.
  */
 class TestPresets
 {

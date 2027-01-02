@@ -24,19 +24,19 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "ToneStack.h"
 
-/**
- * A class containing all parameter-related things, e.g. parameter IDs, normalizable ranges,
- * conversion functions used by the various AudioParameter classes and conversion functions
- * to convert the atomic raw values into meaningful states.
+/** A class containing all parameter-related things.
+
+    These are e.g. parameter IDs, normalizable ranges, conversion functions used by the various AudioParameter classes
+    and conversion functions to convert the atomic raw values into meaningful states.
  */
 struct OJDParameters
 {
     struct Sliders
     {
-        /** All three rotary sliders display a typical guitar equipment value range from 0 to 10 */
+        /** All three rotary sliders display a typical guitar equipment value range from 0 to 10. */
         static const juce::NormalisableRange<float> displayRange;
 
-        /** Takes the raw 0 to 10 parameter value and returns a 0 to 1 value */
+        /** Takes the raw 0 to 10 parameter value and returns a 0 to 1 value. */
         static float normaliseRawValue (const std::atomic<float>& rawValue);
 
         struct Drive
@@ -53,7 +53,7 @@ struct OJDParameters
         {
             static const juce::String                   id;
 
-            /** Takes the raw 0 to 10 parameter value and returns a -60dB to -20dB value */
+            /** Takes the raw 0 to 10 parameter value and returns a -60dB to -20dB value. */
             static float dBValueFromRawValue (const std::atomic<float>& rawValue);
         };
     };
@@ -65,7 +65,7 @@ struct OJDParameters
         public:
             static const juce::String id;
 
-            /** Returns if the tone stack should work in LP or HP mode */
+            /** Returns if the tone stack should work in LP or HP mode. */
             static ToneStack::Mode getModeFromRaw (const std::atomic<float>& rawValue);
 
         private:
@@ -79,7 +79,7 @@ struct OJDParameters
         public:
             static const juce::String id;
 
-            /** Returns true if the bypass is active, e.g. if audio should be bypassed */
+            /** Returns true if the bypass is active, e.g. if audio should be bypassed. */
             static bool isActive (const std::atomic<float>& rawValue);
 
         private:
@@ -89,15 +89,15 @@ struct OJDParameters
         };
     };
 
-    /** Used to report the Bypass parameter to PluginAudioProcessorBase */
+    /** Used to report the Bypass parameter to PluginAudioProcessorBase. */
     using Bypass = Switches::Bypass;
 
-    /** Supplies the parameter layout used to create the AudioProcessorValueTreeState */
+    /** Supplies the parameter layout used to create the AudioProcessorValueTreeState. */
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
 
-    /**
-     * The preset manager will listen to all parameters in this array. Changing those will make the
-     * preset state turn "dirty"
+    /** The preset manager will listen to all parameters in this array.
+
+        Changing those will make the preset state turn "dirty".
      */
     static juce::StringArray getPresetManagerParameters();
 };

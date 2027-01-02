@@ -21,7 +21,10 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 
 #pragma once
 
-/** The size of the plugin window, generated from WebUI/src/window-size.css by WebUI/CMakeLists.txt. Don't edit this file. */
+/** The size of the plugin window.
+
+    Generated from WebUI/src/window-size.css by WebUI/CMakeLists.txt. Don't edit this file.
+ */
 namespace WebUILayout
 {
     inline constexpr auto presetBarHeight    = @WEBUI_PRESET_BAR_HEIGHT@;
@@ -33,7 +36,10 @@ namespace WebUILayout
         return static_cast<int> (static_cast<double> (contentHeight) * contentAspectRatio + 0.5);
     }
 
-    /** The minimum size of the whole window, including the preset bar. This is the default size, too. */
+    /** The minimum size of the whole window, including the preset bar.
+
+        This is the default size, too.
+     */
     inline constexpr auto minWidth  = getWidthForContentHeight (contentMinHeight);
     inline constexpr auto minHeight = presetBarHeight + contentMinHeight;
 }

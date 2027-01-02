@@ -32,9 +32,9 @@ static void prepare (ToneStack& toneStack, double sampleRate, int blockSize, int
     toneStack.prepare ({ sampleRate, static_cast<juce::uint32> (blockSize), static_cast<juce::uint32> (numChannels) });
 }
 
-/**
- * The tone stack is the sum of a first order lowpass and a scaled first order highpass with the same cutoff frequency.
- * They are designed with the bilinear transform, which warps the frequency axis.
+/** The tone stack is the sum of a first order lowpass and a scaled first order highpass with the same cutoff frequency.
+
+    They are designed with the bilinear transform, which warps the frequency axis.
  */
 static double expectedMagnitude (ToneStack::Mode mode, float tone, double frequency, double sampleRate)
 {

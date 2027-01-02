@@ -27,25 +27,22 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 
 namespace jb
 {
-/**
- * Helper class to query a server for a message containing useful information for
- * the user such as an update or a product announcment. Message objects are json
- * files queried from the messageURL via GET request. A message object is expected
- * to contain the following fields:
- * - GeneralMessage (optional): A nested field. If it exists, the message notifies
- *   the user about something general like a new product. Has the following
- *   sub-fields:
- *   - Version: A unique message version number > 0. When the message object is updated
- *              on the server side, this number has to be increased to make sure that we can
- *              distinguish between old and new messages
- *   - Text : The message text
- *   - Link (optional): A link for the user to click for further information
- * - Update (optional): A nested field. If it exists the message notifies the user about
- *   an update to that certain version. Has the following sub-fields:
- *   - Version: The new version available. Can be used to check if this instance is already
- *              updated
- *   - Text: A text announcing the update
- *   - Link: A link to the download website
+/** Helper class to query a server for a message containing useful information for the user.
+
+    This can be e.g. an update or a product announcement. Message objects are json files queried from the messageURL via
+    GET request. A message object is expected to contain the following fields:
+
+    - GeneralMessage (optional): A nested field. If it exists, the message notifies the user about something general like a
+      new product. Has the following sub-fields:
+      - Version: A unique message version number > 0. When the message object is updated on the server side, this number
+        has to be increased to make sure that we can distinguish between old and new messages.
+      - Text: The message text.
+      - Link (optional): A link for the user to click for further information.
+    - Update (optional): A nested field. If it exists, the message notifies the user about an update to that certain
+      version. Has the following sub-fields:
+      - Version: The new version available. Can be used to check if this instance is already updated.
+      - Text: A text announcing the update.
+      - Link: A link to the download website.
  */
 class MessageOfTheDay
 {
@@ -75,13 +72,14 @@ public:
         currentPluginVersion (pluginVersion)
     {}
 
-    /**
-     * Checks if there is are new update and general messages available from the server. Only creates
-     * an update message object if the corresponding version is greater than the version of this instance.
-     * Only creates a general message object if the corresponding version is greater than the version number
-     * passed in. This function works async on a background thread and returns a future object which will be
-     * available somewhen in future. Check if either the generalMessage or updateMessage field of the
-     * returned struct is null, this will indicate that there was no such message
+    /** Checks if there are new update and general messages available from the server.
+
+        Only creates an update message object if the corresponding version is greater than the version of this instance.
+        Only creates a general message object if the corresponding version is greater than the version number passed in.
+
+        This function works async on a background thread and returns a future object which will be available somewhen in
+        future. Check if either the generalMessage or updateMessage field of the returned struct is null, this will
+        indicate that there was no such message.
      */
     std::future<InfoAndUpdate> checkForNewMessages (int64_t lastGeneralMessageVersion)
     {

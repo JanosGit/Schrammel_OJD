@@ -30,7 +30,7 @@ using Catch::Matchers::WithinAbs;
 constexpr double sampleRate = 44100.0;
 constexpr int    blockSize  = 512;
 
-/** The complete OJD signal path, ready to process */
+/** The complete OJD signal path, ready to process. */
 class TestOJD
 {
 public:
@@ -53,7 +53,7 @@ public:
         processor.getMessageOfTheDay (60000);
     }
 
-    /** Sets a parameter to a normalised 0 to 1 value */
+    /** Sets a parameter to a normalised 0 to 1 value. */
     void set (const juce::String& id, float normalisedValue)
     {
         processor.parameters.getParameter (id)->setValueNotifyingHost (normalisedValue);
