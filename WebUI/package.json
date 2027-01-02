@@ -5,15 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run check-svg && tsc --noEmit && vite build",
+    "playground": "vite --open /playground/",
+    "build": "npm run check-svg && npm run typecheck && vite build",
     "check-svg": "node scripts/checkSvgIds.mjs",
-    "typecheck": "tsc --noEmit",
+    "check-juce": "node scripts/checkJucePackage.mjs",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@juce-framework/webview": "file:../Ext/JUCE/modules/juce_gui_extra/native/typescript/webview-interop"
+    "@juce-framework/webview": "1.0.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "typescript": "^7.0.2",
     "vite": "^8.4.3"
   }

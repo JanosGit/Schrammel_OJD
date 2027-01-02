@@ -80,8 +80,8 @@ export class SlideSwitch {
   private toggle(): void {
     this.state.setValue(!this.state.getValue());
 
-    // Outside the plugin, e.g. in a browser on the Vite dev server, there's no C++ side that sends the new value
-    // back. Notify all listeners of this state (this switch and e.g. the LED) right away instead.
+    // Notify all listeners of this state (this switch and e.g. the LED) right away, instead of waiting for the C++
+    // side to send the new value back
     this.state.valueChangedEvent.callListeners();
   }
 

@@ -31,7 +31,8 @@ ctest --test-dir out/tests --output-on-failure --no-tests=error
 | `Source/OJDWebEditor.*` | Editor: hosts the web view and connects it to the parameters, presets and undo history |
 | `Source/OJDMessageOfTheDay.*` | Decides which update or news message is shown |
 | `Source/PluginBase/` | Temporary legacy code, see below |
-| `WebUI/` | The UI. Read `WebUI/README.md` before changing it |
+| `WebUI/` | The UI. Read `WebUI/README.md` and `WebUI/AGENTS.md` before changing it |
+| `WebUI/playground/` | Shows the UI in a browser with a mock of the plugin, not part of the plugin |
 | `Test/` | Catch2 tests, one file per topic, with helpers in `TestUtils.h` |
 | `CMake/` | Generates the git version info shown in the UI |
 | `Deployment/` | Installer projects |
@@ -58,7 +59,9 @@ step until it's gone.
 
 - **New `.cpp` file:** add it to the source lists in both `CMakeLists.txt` and `Test/CMakeLists.txt`.
 - **New parameter:** `OJDParameters`, `OJDProcessor`, a relay and an attachment in `OJDWebEditor`, and a control with the
-  same relay name in `WebUI/src/main.ts`. Declare relays before `webView`.
+  same relay name in `WebUI/src/main.ts`. Declare relays before `webView`. Add it to the mock, see the next point.
+- **New or changed event, native function or relay:** `OJDWebEditor`, `WebUI/src` and `WebUI/playground/mock/MockBackend.ts`.
+- **JUCE update:** run `npm run check-juce` in `WebUI`. The npm package `@juce-framework/webview` has to match the submodule.
 - **New web UI file that isn't bundled into the JS or CSS** (font, image): list it in `WebUI/CMakeLists.txt`.
 - **Window size:** only change `WebUI/src/window-size.css`, the C++ header is generated from it.
 

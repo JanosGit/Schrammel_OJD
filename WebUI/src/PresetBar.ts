@@ -22,7 +22,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 import { getNativeFunction } from '@juce-framework/webview';
 
 /** The object created by OJDWebEditor::sendPresetBarState(). */
-interface PresetBarState {
+export interface PresetBarState {
   presets: string[];
   currentPreset: string;
   isModified: boolean;

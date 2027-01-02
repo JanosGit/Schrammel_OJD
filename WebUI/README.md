@@ -3,6 +3,8 @@
 The pedal UI as a web page, shown in a `juce::WebBrowserComponent` by `Source/OJDWebEditor.cpp`. It's
 written in TypeScript without a UI framework and bundled by [Vite](https://vite.dev).
 
+If you only want to work on the design, without building the plugin, start with [DESIGNING.md](DESIGNING.md).
+
 ## Requirements
 
 [Node.js](https://nodejs.org) (which includes npm). CMake runs `npm ci` and `npm run build` as part of the plugin
@@ -70,17 +72,29 @@ editor serves them to the web view through `WebBrowserComponent::Options::withRe
 ```bash
 cd WebUI
 npm install
-npm run dev
+npm run playground
 ```
 
-Then open http://localhost:5173 in a browser. Without the plugin there's no C++ side: the controls work, but
-nothing is sent anywhere, and the console warns that `window.__JUCE__` is undefined. That's expected.
+This starts the Vite dev server and opens the playground, which shows the page in a frame with the size of the plugin window,
+next to some controls to simulate e.g. an update message or many presets. `npm run dev` only starts the server. The page
+itself is at http://localhost:5173.
+
+In a browser there's no C++ side, so a mock takes its place. `playground/mock/MockBackend.ts` creates the `window.__JUCE__`
+object and answers the events and function calls of the page like `OJDWebEditor` does. `vite.config.ts` adds it to the page on
+the dev server only, it's not part of the build for the plugin. If you change the connection between the page and
+`OJDWebEditor`, e.g. for a new parameter, change the mock too.
 
 To see changes live inside a DAW, configure a debug build with `-DOJD_WEB_UI_DEV_SERVER=ON`. The plugin then
 loads the UI from the dev server instead of the embedded files, and shows an empty page if the dev server isn't
-running. Don't ship such a build.
+running. The mock stays inactive there. Don't ship such a build.
 
 `npm run typecheck` checks the TypeScript without building.
+
+## Updating JUCE
+
+The JavaScript end of JUCE's connection between page and plugin is the npm package `@juce-framework/webview`. It has to match
+the C++ end in the JUCE submodule. `npm run check-juce` compares them, and prints the command to update the package if it's
+outdated. CI runs this check too.
 
 ## Editing the graphics
 

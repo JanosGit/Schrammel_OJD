@@ -24,7 +24,7 @@ import settingsIconUrl from './assets/grommet-icons/settings-option.svg';
 import { currentView, showView } from './Views';
 
 /** The object created by OJDWebEditor::getPluginInfo(). */
-interface PluginInfo {
+export interface PluginInfo {
   version: string;
   commit: string;
   branch: string;
@@ -35,7 +35,7 @@ interface PluginInfo {
  * Returns the info passed to WebBrowserComponent::Options::withInitialisationData.
  *
  * It's there before the page loads, so unlike a native function call there's no need to wait for it. JUCE wraps each
- * value into an array. Without the plugin, e.g. on the Vite dev server, it doesn't exist.
+ * value into an array. Without the plugin or its mock, it doesn't exist.
  */
 function getPluginInfo(): PluginInfo | undefined {
   const data = window.__JUCE__.initialisationData as unknown as { pluginInfo?: PluginInfo[] };

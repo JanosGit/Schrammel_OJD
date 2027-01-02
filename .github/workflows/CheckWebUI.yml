@@ -1,0 +1,47 @@
+name: 🎨 Web UI
+
+on:
+  pull_request:
+    paths:
+      - WebUI/**
+      - Ext/JUCE
+      - .github/workflows/CheckWebUI.yml
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+
+  check_web_ui:
+    name: 🎨 Check and build the web UI
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        working-directory: WebUI
+    steps:
+      # Setting up dependencies =============================================================================
+      # The JUCE submodule is only needed to compare it with the npm package
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: WebUI/package-lock.json
+
+      - name: Install npm packages
+        run: npm ci --no-audit --no-fund
+
+
+      # Checks =============================================================================================
+      - name: Compare the JUCE npm package with the submodule
+        run: npm run check-juce
+
+      # This also checks the ids in the graphics, the types and the list of embedded files
+      - name: Build
+        run: npm run build

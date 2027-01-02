@@ -45,7 +45,7 @@ add_custom_command (OUTPUT ${WEBUI_NODE_MODULES_STAMP}
     VERBATIM)
 
 # The output file names are fixed in vite.config.ts. If you add a file that Vite doesn't bundle into index.js or
-# index.css, e.g. a font or an image, list it here too.
+# index.css, e.g. a font or an image, list it here too. vite.config.ts checks that the list is complete.
 set (WEBUI_OUTPUT_FILES
     ${WEBUI_OUTPUT_DIR}/index.html
     ${WEBUI_OUTPUT_DIR}/assets/index.js
@@ -65,6 +65,7 @@ add_custom_command (OUTPUT ${WEBUI_OUTPUT_FILES}
         ${WEBUI_DIR}/scripts/checkSvgIds.mjs
         ${WEBUI_DIR}/vite.config.ts
         ${WEBUI_DIR}/tsconfig.json
+        ${WEBUI_DIR}/tsconfig.node.json
         ${WEBUI_SOURCES}
     WORKING_DIRECTORY ${WEBUI_DIR}
     COMMENT "Building the web UI"

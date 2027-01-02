@@ -23,7 +23,7 @@ import { getNativeFunction } from '@juce-framework/webview';
 import { showView } from './Views';
 
 /** The object created by OJDWebEditor::pollMessageOfTheDay(). */
-interface Message {
+export interface Message {
   text: string;
   link: string;
 }

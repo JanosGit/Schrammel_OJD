@@ -35,7 +35,7 @@ export function trackControlParameterIndex(): void {
   document.addEventListener('mousemove', (e) => updater.handleMouseMove(e));
 }
 
-interface ControlHighlight {
+export interface ControlHighlight {
   parameterIndex: number;
   isHighlighted: boolean;
   colour: string;
