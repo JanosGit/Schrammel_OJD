@@ -69,11 +69,11 @@ class PluginAudioProcessorBase : public juce::AudioProcessor
 {
 public:
     //==============================================================================
-    PluginAudioProcessorBase ()
-     : AudioProcessor        (createBusLayout()),
-       parameters            (*this, &undoManager, getAPVTSType(), ParameterProvider::createParameterLayout()),
-       stateAndPresetManager (*this, parameters, ParameterProvider::getPresetManagerParameters()),
-       bypassParameter       (parameters.getParameter (ParameterProvider::Bypass::id))
+    PluginAudioProcessorBase()
+        : AudioProcessor (createBusLayout()),
+          parameters (*this, &undoManager, getAPVTSType(), ParameterProvider::createParameterLayout()),
+          stateAndPresetManager (*this, parameters, ParameterProvider::getPresetManagerParameters()),
+          bypassParameter (parameters.getParameter (ParameterProvider::Bypass::id))
     {
         // The bypass parameter id in your ParameterProvider class is not valid
         jassert (bypassParameter != nullptr);
@@ -96,7 +96,7 @@ public:
     virtual void releaseResources() override {}
 
     /** Can be overridden if MIDI is needed. */
-    virtual bool acceptsMidi()  const override { return JucePlugin_WantsMidiInput; }
+    virtual bool acceptsMidi() const override { return JucePlugin_WantsMidiInput; }
     virtual bool producesMidi() const override { return JucePlugin_ProducesMidiOutput; }
     virtual bool isMidiEffect() const override { return JucePlugin_IsMidiEffect; }
 
@@ -104,10 +104,10 @@ public:
     virtual double getTailLengthSeconds() const override { return 0.0; }
 
     /** Can be overridden if programs are supported. */
-    virtual int getNumPrograms()                              override { return 1; }
-    virtual int getCurrentProgram()                           override { return 0; }
-    virtual void setCurrentProgram (int)                      override {}
-    virtual const juce::String getProgramName (int)           override { return {}; }
+    virtual int getNumPrograms() override { return 1; }
+    virtual int getCurrentProgram() override { return 0; }
+    virtual void setCurrentProgram (int) override {}
+    virtual const juce::String getProgramName (int) override { return {}; }
     virtual void changeProgramName (int, const juce::String&) override {}
 
     /** This default implementation only reports a mono in- and output to the host.
@@ -116,11 +116,10 @@ public:
      */
     virtual juce::AudioProcessor::BusesProperties createBusLayout()
     {
-        return BusesProperties().withInput  ("Input",  juce::AudioChannelSet::mono(), true)
-                                .withOutput ("Output", juce::AudioChannelSet::mono(), true);
+        return BusesProperties().withInput ("Input", juce::AudioChannelSet::mono(), true).withOutput ("Output", juce::AudioChannelSet::mono(), true);
     }
 
-    double getSampleRate()         { return currentSampleRate; }
+    double getSampleRate() { return currentSampleRate; }
 
     int getMaxNumSamplesPerBlock() { return currentMaxNumSamplesPerBlock; }
 
@@ -132,17 +131,17 @@ public:
     juce::dsp::ProcessSpec createProcessSpec (int numChannels)
     {
         juce::dsp::ProcessSpec spec;
-        spec.sampleRate       = currentSampleRate;
+        spec.sampleRate = currentSampleRate;
         spec.maximumBlockSize = static_cast<uint32_t> (currentMaxNumSamplesPerBlock);
-        spec.numChannels      = static_cast<uint32_t> (numChannels);
+        spec.numChannels = static_cast<uint32_t> (numChannels);
         return spec;
     }
 
     juce::AudioProcessorValueTreeState parameters;
-    juce::UndoManager                  undoManager;
-    StateAndPresetManager              stateAndPresetManager;
-private:
+    juce::UndoManager undoManager;
+    StateAndPresetManager stateAndPresetManager;
 
+private:
     void prepareToPlay (double newSampleRate, int maxNumSamplesPerBlock) override
     {
         auto sampleRateChanged = ! juce::exactlyEqual (newSampleRate, currentSampleRate);
@@ -181,7 +180,7 @@ private:
     void processBlockBypassed (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&) override
     {
         // If the last block was not bypassed, a fade should occur
-        if (!lastBlockWasBypassed)
+        if (! lastBlockWasBypassed)
         {
             processWithBypassFade<true> (buffer);
             lastBlockWasBypassed = true;
@@ -212,7 +211,8 @@ private:
         }
         else
         {
-            if (fadeIntoBypass) delayLine->reset();
+            if (fadeIntoBypass)
+                delayLine->reset();
 
             delayLine->process (juce::dsp::ProcessContextNonReplacing<float> (inOutBlock, bypassBlock));
         }
@@ -224,7 +224,7 @@ private:
         constexpr float a = fadeIntoBypass ? 1.0f : 0.0f;
         constexpr float b = fadeIntoBypass ? 0.0f : 1.0f;
 
-        buffer          .applyGainRamp (0, rampLength, a, b);
+        buffer.applyGainRamp (0, rampLength, a, b);
         bypassTempBuffer.applyGainRamp (0, rampLength, b, a);
 
         // Silence the signal that was faded out in the rest of the block
@@ -262,9 +262,9 @@ private:
     // I don't ever plan to build a plugin without editor
     bool hasEditor() const override { return true; }
 
-    #ifdef JucePlugin_Name
+#ifdef JucePlugin_Name
     const juce::String getName() const override { return JucePlugin_Name; }
-    #endif
+#endif
 
     juce::Identifier getAPVTSType()
     {
@@ -283,19 +283,19 @@ private:
         stateAndPresetManager.setStateInformation (data, sizeInBytes);
     }
 
-    int    currentMaxNumSamplesPerBlock = 0;
+    int currentMaxNumSamplesPerBlock = 0;
     double currentSampleRate = 0.0;
 
     // Bypass handling. The latency is always a whole number of samples, so the delay line doesn't need to interpolate.
     using DelayLine = juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None>;
 
     juce::AudioProcessorParameter* bypassParameter;
-    std::unique_ptr<DelayLine>     delayLine;
-    juce::AudioBuffer<float>       bypassTempBuffer;
-    bool                           lastBlockWasBypassed = false;
-    int                            bypassRampLen = 128;
+    std::unique_ptr<DelayLine> delayLine;
+    juce::AudioBuffer<float> bypassTempBuffer;
+    bool lastBlockWasBypassed = false;
+    int bypassRampLen = 128;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PluginAudioProcessorBase)
 };
 
-}
+} // namespace jb

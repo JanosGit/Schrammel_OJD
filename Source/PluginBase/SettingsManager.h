@@ -23,7 +23,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 
 #include <juce_events/juce_events.h>
 
-JUCE_BEGIN_IGNORE_WARNINGS_GCC_LIKE("-Wswitch-enum")
+JUCE_BEGIN_IGNORE_WARNINGS_GCC_LIKE ("-Wswitch-enum")
 #include <nlohmann/json.hpp>
 JUCE_END_IGNORE_WARNINGS_GCC_LIKE
 
@@ -39,9 +39,9 @@ public:
 
     bool settingExists (const juce::String& id);
 
-    bool         getBoolSetting   (const juce::String& id, bool defaultVal);
-    int64_t      getInt64Setting  (const juce::String& id, int64_t defaultVal);
-    double       getDoubleSetting (const juce::String& id, double defaultVal);
+    bool getBoolSetting (const juce::String& id, bool defaultVal);
+    int64_t getInt64Setting (const juce::String& id, int64_t defaultVal);
+    double getDoubleSetting (const juce::String& id, double defaultVal);
     juce::String getStringSetting (const juce::String& id, const juce::String& defaultVal);
 
     void writeSetting (const juce::String& id, bool val);
@@ -61,9 +61,11 @@ private:
     nlohmann::json settings;
     bool settingsWereWritten = false;
 
-    template <typename T> T    getSetting (const juce::String& id, T defaultValue);
-    template <typename T> void setSetting (const juce::String& id, T value);
+    template <typename T>
+    T getSetting (const juce::String& id, T defaultValue);
+    template <typename T>
+    void setSetting (const juce::String& id, T value);
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SettingsManager)
 };
-}
+} // namespace jb

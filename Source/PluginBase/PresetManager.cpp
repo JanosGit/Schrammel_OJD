@@ -32,10 +32,10 @@ namespace jb
 StateAndPresetManager::StateAndPresetManager (juce::AudioProcessor& processorToControl,
                                               juce::AudioProcessorValueTreeState& apvts,
                                               juce::StringArray&& managedParameters)
-  : processor  (processorToControl),
-    parameters (apvts)
+    : processor (processorToControl),
+      parameters (apvts)
 {
-    if (!presetDirectory.exists())
+    if (! presetDirectory.exists())
         presetDirectory.createDirectory();
 
     const auto fileExtensionWildcard = juce::String ("*.") + juce::String (JB_PRESET_FILE_EXTENSION);
@@ -107,13 +107,13 @@ juce::Result StateAndPresetManager::savePreset (const juce::String& presetName)
             if (presetName.containsChar (character))
                 charactersFound.add (juce::String::charToString (character));
 
-        if (!charactersFound.isEmpty())
+        if (! charactersFound.isEmpty())
             return juce::Result::fail ("A preset name can't contain " + charactersFound.joinIntoString (" "));
     }
 
     juce::ScopedValueSetter<bool> vs (presetLoadingInProgress, true);
 
-    const auto previousPresetName  = currentPresetName;
+    const auto previousPresetName = currentPresetName;
     const bool previousWasModified = currentPresetWasModified;
 
     currentPresetWasModified = false;
@@ -121,7 +121,7 @@ juce::Result StateAndPresetManager::savePreset (const juce::String& presetName)
 
     if (result.failed())
     {
-        currentPresetName        = previousPresetName;
+        currentPresetName = previousPresetName;
         currentPresetWasModified = previousWasModified;
         return result;
     }
@@ -143,7 +143,7 @@ juce::Result StateAndPresetManager::storePreset (const juce::String& presetName)
     auto presetFile = findPresetFile (presetName);
     auto presetFileExisting = presetFile.getFullPathName().isNotEmpty();
 
-    if (!presetFileExisting)
+    if (! presetFileExisting)
         presetFile = presetDirectory.getChildFile (presetName + "." + JB_PRESET_FILE_EXTENSION);
 
     const auto couldNotWriteFile = juce::Result::fail ("The preset file couldn't be written");
@@ -152,7 +152,7 @@ juce::Result StateAndPresetManager::storePreset (const juce::String& presetName)
         return couldNotWriteFile;
 
     juce::FileOutputStream stream (presetFile);
-    if (!stream.openedOk())
+    if (! stream.openedOk())
         return couldNotWriteFile;
 
     stream.setPosition (0);
@@ -163,7 +163,7 @@ juce::Result StateAndPresetManager::storePreset (const juce::String& presetName)
     if (stream.getStatus().failed())
         return couldNotWriteFile;
 
-    if (!presetFileExisting)
+    if (! presetFileExisting)
     {
         juce::ScopedLock sharedScopedLock (sharedResourcesLock);
         presetFilesAvailable.add (std::move (presetFile));
@@ -175,18 +175,15 @@ juce::Result StateAndPresetManager::storePreset (const juce::String& presetName)
 
 const juce::File StateAndPresetManager::findPresetFile (const juce::String& presetNameToLookFor)
 {
-    auto presetFile = std::find_if (presets.begin(), presets.end(),
-                                    [&presetNameToLookFor] (const NameFileMapping& p)
-                                    {
-                                        return p.first == presetNameToLookFor;
-                                    });
+    auto presetFile = std::find_if (presets.begin(), presets.end(), [&presetNameToLookFor] (const NameFileMapping& p) {
+        return p.first == presetNameToLookFor;
+    });
 
     if (presetFile != presets.end())
         return presetFile->second;
 
     return {};
 }
-
 
 void StateAndPresetManager::presetFilesAvailableChanged()
 {
@@ -237,7 +234,7 @@ void StateAndPresetManager::setStateInformation (const void* data, int sizeInByt
 {
     auto xmlState = processor.getXmlFromBinary (data, sizeInBytes);
 
-    if (xmlState == nullptr || !xmlState->hasTagName (parameters.state.getType()))
+    if (xmlState == nullptr || ! xmlState->hasTagName (parameters.state.getType()))
         return;
 
     juce::String presetNameLoaded;
@@ -264,11 +261,11 @@ void StateAndPresetManager::setStateInformation (const void* data, int sizeInByt
 
 void StateAndPresetManager::parameterChanged (const juce::String&, float)
 {
-    if (!presetLoadingInProgress)
+    if (! presetLoadingInProgress)
         modifiedCurrentPreset();
 }
 
-void StateAndPresetManager::modifiedCurrentPreset ()
+void StateAndPresetManager::modifiedCurrentPreset()
 {
     if (currentPresetWasModified || currentPresetName.isEmpty())
         return;
@@ -278,15 +275,15 @@ void StateAndPresetManager::modifiedCurrentPreset ()
 }
 
 const File StateAndPresetManager::presetDirectory = File::getSpecialLocation (File::SpecialLocationType::userApplicationDataDirectory)
-                                                    #if JUCE_MAC
-                                                    .getChildFile ("Audio/Presets")
-                                                    #endif
-                                                    .getChildFile (JucePlugin_Manufacturer)
-                                                    .getChildFile (JucePlugin_Name);
+#if JUCE_MAC
+                                                        .getChildFile ("Audio/Presets")
+#endif
+                                                        .getChildFile (JucePlugin_Manufacturer)
+                                                        .getChildFile (JucePlugin_Name);
 
-const juce::Identifier              StateAndPresetManager::presetNameID ("PresetName");
-juce::Array<juce::File>             StateAndPresetManager::presetFilesAvailable;
+const juce::Identifier StateAndPresetManager::presetNameID ("PresetName");
+juce::Array<juce::File> StateAndPresetManager::presetFilesAvailable;
 juce::Array<StateAndPresetManager*> StateAndPresetManager::allManagers;
-juce::CriticalSection               StateAndPresetManager::sharedResourcesLock;
+juce::CriticalSection StateAndPresetManager::sharedResourcesLock;
 
-}
+} // namespace jb

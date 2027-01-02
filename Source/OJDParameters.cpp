@@ -22,12 +22,11 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 #include "OJDParameters.h"
 
 //================ IDs =================================================================================================
-const juce::String OJDParameters::Sliders::Drive::id  ("Drive");
-const juce::String OJDParameters::Sliders::Tone::id   ("Tone");
+const juce::String OJDParameters::Sliders::Drive::id ("Drive");
+const juce::String OJDParameters::Sliders::Tone::id ("Tone");
 const juce::String OJDParameters::Sliders::Volume::id ("Volume");
-const juce::String OJDParameters::Switches::HpLp::id   ("HpLp");
+const juce::String OJDParameters::Switches::HpLp::id ("HpLp");
 const juce::String OJDParameters::Switches::Bypass::id ("Bypass");
-
 
 //================ Ranges ==============================================================================================
 constexpr float minDisplayRange = 0.0f;
@@ -55,7 +54,7 @@ static juce::String stringWithMaxLength (juce::String&& s, int maximumStringLeng
 
 juce::String OJDParameters::Switches::HpLp::stringFromBoolConversion (bool isHp, int maximumStringLength)
 {
-    return stringWithMaxLength (isHp ? "HP" : "LP", maximumStringLength) ;
+    return stringWithMaxLength (isHp ? "HP" : "LP", maximumStringLength);
 }
 
 juce::String OJDParameters::Switches::Bypass::stringFromBoolConversion (bool isBypassed, int maximumStringLength)
@@ -65,12 +64,12 @@ juce::String OJDParameters::Switches::Bypass::stringFromBoolConversion (bool isB
 
 bool OJDParameters::Switches::HpLp::boolFromStringConversion (const juce::String& text)
 {
-    return !text.compareIgnoreCase ("hp");
+    return ! text.compareIgnoreCase ("hp");
 }
 
 bool OJDParameters::Switches::Bypass::boolFromStringConversion (const juce::String& text)
 {
-    return !text.compareIgnoreCase ("on");
+    return ! text.compareIgnoreCase ("on");
 }
 
 //================ Raw parameter to meaningful value conversion ========================================================
@@ -84,28 +83,27 @@ bool OJDParameters::Switches::Bypass::isActive (const std::atomic<float>& rawVal
     return rawValue > 0.5;
 }
 
-
 //================ Parameter layout creation ===========================================================================
 juce::AudioProcessorValueTreeState::ParameterLayout OJDParameters::createParameterLayout()
 {
 #define MAKE_ROTARY_PARAMETER(Name, defaultValue) \
     std::make_unique<juce::AudioParameterFloat> (Sliders::Name::id, #Name, Sliders::displayRange, defaultValue)
 
+    // clang-format off
 #define MAKE_SWITCH_PARAMETER(Name, displayName)                                                                            \
     std::make_unique<juce::AudioParameterBool> (Switches::Name::id, displayName, false,                                     \
                                                 juce::AudioParameterBoolAttributes()                                        \
                                                     .withStringFromValueFunction (Switches::Name::stringFromBoolConversion) \
                                                     .withValueFromStringFunction (Switches::Name::boolFromStringConversion))
+    // clang-format on
 
     return juce::AudioProcessorValueTreeState::ParameterLayout (
-    {
-        MAKE_ROTARY_PARAMETER (Drive,  1.65f),
-        MAKE_ROTARY_PARAMETER (Tone,   5.0f),
-        MAKE_ROTARY_PARAMETER (Volume, 8.35),
+        { MAKE_ROTARY_PARAMETER (Drive, 1.65f),
+          MAKE_ROTARY_PARAMETER (Tone, 5.0f),
+          MAKE_ROTARY_PARAMETER (Volume, 8.35),
 
-        MAKE_SWITCH_PARAMETER (HpLp,   "HP / LP"),
-        MAKE_SWITCH_PARAMETER (Bypass, "Bypass")
-    });
+          MAKE_SWITCH_PARAMETER (HpLp, "HP / LP"),
+          MAKE_SWITCH_PARAMETER (Bypass, "Bypass") });
 }
 
 juce::StringArray OJDParameters::getPresetManagerParameters()

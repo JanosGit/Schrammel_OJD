@@ -89,7 +89,7 @@ public:
     }
 
     /** Takes the normalised 0-1 Tone value. */
-    void setTone (float newTone)    { tone = newTone; }
+    void setTone (float newTone) { tone = newTone; }
 
 private:
     Mode currentMode = lp;

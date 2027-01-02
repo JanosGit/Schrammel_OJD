@@ -50,9 +50,9 @@ class DoublingProcessor : public jb::PluginAudioProcessorBase<TestParameters>
 public:
     explicit DoublingProcessor (int latencyToReport) : latency (latencyToReport) {}
 
-    void prepareResources (bool, bool, bool) override                 { setLatencySamples (latency); }
-    void processBlock (juce::dsp::AudioBlock<float>& block) override  { block.multiplyBy (2.0f); }
-    juce::AudioProcessorEditor* createEditor() override               { return nullptr; }
+    void prepareResources (bool, bool, bool) override { setLatencySamples (latency); }
+    void processBlock (juce::dsp::AudioBlock<float>& block) override { block.multiplyBy (2.0f); }
+    juce::AudioProcessorEditor* createEditor() override { return nullptr; }
 
     using juce::AudioProcessor::processBlock;
 
@@ -119,7 +119,7 @@ TEST_CASE ("The bypassed signal is delayed by the reported latency", "[Bypass]")
     REQUIRE (processor.getLatencySamples() == latency);
 
     // The first bypassed block contains the fade
-    auto firstBlock  = TestUtils::makeRamp (1, blockSize);
+    auto firstBlock = TestUtils::makeRamp (1, blockSize);
     auto secondBlock = TestUtils::makeRamp (1, blockSize, blockSize);
 
     SECTION ("with the bypass parameter")
@@ -148,8 +148,7 @@ TEST_CASE ("The bypassed signal doesn't contain samples from the last time the b
     DoublingProcessor processor (32);
     prepare (processor, blockSize);
 
-    const auto process = [&] (bool bypassed, float value)
-    {
+    const auto process = [&] (bool bypassed, float value) {
         processor.setBypassed (bypassed);
         auto buffer = TestUtils::makeConstant (1, blockSize, value);
         TestUtils::process (processor, buffer, blockSize);
@@ -161,7 +160,7 @@ TEST_CASE ("The bypassed signal doesn't contain samples from the last time the b
     process (false, 1.0f);
 
     CHECK_THAT (process (false, 0.0f), WithinAbs (0.0f, 0.0));
-    CHECK_THAT (process (true, 0.0f),  WithinAbs (0.0f, 0.0));
+    CHECK_THAT (process (true, 0.0f), WithinAbs (0.0f, 0.0));
 }
 
 TEST_CASE ("Switching the bypass fades between the processed and the bypassed signal", "[Bypass]")
@@ -173,8 +172,7 @@ TEST_CASE ("Switching the bypass fades between the processed and the bypassed si
     DoublingProcessor processor (0);
     prepare (processor, blockSize);
 
-    const auto checkFade = [&] (bool intoBypass)
-    {
+    const auto checkFade = [&] (bool intoBypass) {
         CAPTURE (intoBypass);
         processor.setBypassed (intoBypass);
 
@@ -182,7 +180,7 @@ TEST_CASE ("Switching the bypass fades between the processed and the bypassed si
         TestUtils::process (processor, buffer, blockSize);
 
         const auto from = intoBypass ? 2.0f : 1.0f;
-        const auto to   = intoBypass ? 1.0f : 2.0f;
+        const auto to = intoBypass ? 1.0f : 2.0f;
 
         for (int s = 0; s < blockSize; ++s)
         {
@@ -218,6 +216,6 @@ TEST_CASE ("Only the target signal is left after the bypass fade in a long block
         const auto range = buffer.findMinMax (0, rampLength, blockSize - rampLength);
         const auto expected = intoBypass ? 1.0f : 2.0f;
         CHECK_THAT (range.getStart(), WithinAbs (expected, 1e-4));
-        CHECK_THAT (range.getEnd(),   WithinAbs (expected, 1e-4));
+        CHECK_THAT (range.getEnd(), WithinAbs (expected, 1e-4));
     }
 }

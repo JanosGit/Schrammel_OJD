@@ -44,4 +44,4 @@ struct Git
     /** The name of the current branch. */
     static const std::string branch;
 };
-}
+} // namespace ProjectInfo

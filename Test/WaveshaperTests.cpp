@@ -37,12 +37,15 @@ static void prepare (Waveshaper& waveshaper, int blockSize, int numChannels = 1)
 //================ Transfer function ===================================================================================
 TEST_CASE ("Transfer function has the expected value at the section boundaries", "[Waveshaper]")
 {
-    struct Boundary { float in, expected; };
+    struct Boundary
+    {
+        float in, expected;
+    };
 
     const auto [in, expected] = GENERATE (Boundary { -1.7f, -1.0f },
                                           Boundary { -0.3f, -0.3f },
-                                          Boundary {  0.9f,  0.9f },
-                                          Boundary {  1.1f,  1.0f });
+                                          Boundary { 0.9f, 0.9f },
+                                          Boundary { 1.1f, 1.0f });
     CAPTURE (in);
 
     const Waveshaper::TransferFunction f;
@@ -50,8 +53,8 @@ TEST_CASE ("Transfer function has the expected value at the section boundaries",
 
     // The function is continuous, so the direct neighbours must have nearly the same value
     CHECK_THAT (f (std::nextafter (in, -inf)), WithinAbs (expected, 1e-5));
-    CHECK_THAT (f (in),                        WithinAbs (expected, 1e-5));
-    CHECK_THAT (f (std::nextafter (in, inf)),  WithinAbs (expected, 1e-5));
+    CHECK_THAT (f (in), WithinAbs (expected, 1e-5));
+    CHECK_THAT (f (std::nextafter (in, inf)), WithinAbs (expected, 1e-5));
 }
 
 TEST_CASE ("Transfer function is linear for small values", "[Waveshaper]")
@@ -63,7 +66,7 @@ TEST_CASE ("Transfer function is linear for small values", "[Waveshaper]")
 TEST_CASE ("Transfer function clips large values", "[Waveshaper]")
 {
     const auto in = GENERATE (1.2f, 2.0f, 100.0f);
-    CHECK_THAT (Waveshaper::TransferFunction() (in),         WithinAbs (1.0f, 1e-6));
+    CHECK_THAT (Waveshaper::TransferFunction() (in), WithinAbs (1.0f, 1e-6));
     CHECK_THAT (Waveshaper::TransferFunction() (-in - 0.6f), WithinAbs (-1.0f, 1e-6));
 }
 
@@ -71,7 +74,7 @@ TEST_CASE ("Transfer function has the expected soft knees", "[Waveshaper]")
 {
     // Negative knee: x + x^2 / 2.8 - 0.3 with x = in + 0.3, positive knee: x - x^2 / 0.4 + 0.9 with x = in - 0.9
     CHECK_THAT (Waveshaper::TransferFunction() (-1.0f), WithinAbs (-0.825f, 1e-5));
-    CHECK_THAT (Waveshaper::TransferFunction() (1.0f),  WithinAbs (0.975f, 1e-5));
+    CHECK_THAT (Waveshaper::TransferFunction() (1.0f), WithinAbs (0.975f, 1e-5));
 }
 
 TEST_CASE ("Transfer function never decreases", "[Waveshaper]")
@@ -107,7 +110,7 @@ TEST_CASE ("Waveshaper doesn't change quiet signals except for the reported late
     CAPTURE (frequency);
 
     const auto response = TestUtils::frequencyResponse (buffer, frequency, sampleRate) / 0.1;
-    const auto delay    = -std::arg (response) * sampleRate / (juce::MathConstants<double>::twoPi * frequency);
+    const auto delay = -std::arg (response) * sampleRate / (juce::MathConstants<double>::twoPi * frequency);
 
     CHECK_THAT (std::abs (response), WithinAbs (1.0, 0.01));
     CHECK (waveshaper.getLatencyInSamples() > 1.0f);
@@ -126,7 +129,7 @@ TEST_CASE ("Waveshaper limits loud signals", "[Waveshaper]")
 
     // The filters used for the oversampling overshoot a bit
     CHECK_THAT (range.getStart(), WithinAbs (-1.0f, 0.4));
-    CHECK_THAT (range.getEnd(),   WithinAbs (1.0f, 0.4));
+    CHECK_THAT (range.getEnd(), WithinAbs (1.0f, 0.4));
 }
 
 TEST_CASE ("Waveshaper output doesn't depend on the block size", "[Waveshaper]")

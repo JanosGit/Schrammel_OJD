@@ -39,7 +39,7 @@ static void prepare (ToneStack& toneStack, double sampleRate, int blockSize, int
 static double expectedMagnitude (ToneStack::Mode mode, float tone, double frequency, double sampleRate)
 {
     const auto cutoff = mode == ToneStack::hp ? 358.0 : 160.0;
-    const auto gain   = (mode == ToneStack::hp ? 0.7 : 0.2) * tone;
+    const auto gain = (mode == ToneStack::hp ? 0.7 : 0.2) * tone;
 
     const auto warp = [sampleRate] (double f) { return std::tan (juce::MathConstants<double>::pi * f / sampleRate); };
     const std::complex<double> s (0.0, warp (frequency) / warp (cutoff));
@@ -50,8 +50,8 @@ static double expectedMagnitude (ToneStack::Mode mode, float tone, double freque
 TEST_CASE ("Tone stack has the expected frequency response", "[ToneStack]")
 {
     const auto sampleRate = GENERATE (44100.0, 96000.0);
-    const auto mode       = GENERATE (ToneStack::lp, ToneStack::hp);
-    const auto tone       = GENERATE (0.0f, 0.5f, 1.0f);
+    const auto mode = GENERATE (ToneStack::lp, ToneStack::hp);
+    const auto tone = GENERATE (0.0f, 0.5f, 1.0f);
 
     ToneStack toneStack;
     prepare (toneStack, sampleRate, 512);

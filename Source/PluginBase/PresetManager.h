@@ -32,7 +32,7 @@ namespace jb
     It sends a change message when the list of presets, the current preset or its modified state have changed, so that
     an editor can update its preset menu.
  */
-class StateAndPresetManager : public  juce::ChangeBroadcaster,
+class StateAndPresetManager : public juce::ChangeBroadcaster,
                               private juce::AudioProcessorValueTreeState::Listener
 {
 public:
@@ -66,26 +66,27 @@ public:
     void setStateInformation (const void* data, int sizeInBytes);
 
     static const juce::File presetDirectory;
+
 private:
     template <class ParameterProvider>
     friend class PluginAudioProcessorBase;
 
     static const juce::Identifier presetNameID;
 
-    static juce::Array<juce::File>             presetFilesAvailable;
+    static juce::Array<juce::File> presetFilesAvailable;
     static juce::Array<StateAndPresetManager*> allManagers;
-    static juce::CriticalSection               sharedResourcesLock;
+    static juce::CriticalSection sharedResourcesLock;
 
-    juce::AudioProcessor&               processor;
+    juce::AudioProcessor& processor;
     juce::AudioProcessorValueTreeState& parameters;
-    juce::CriticalSection               parametersLock;
-    bool                                presetLoadingInProgress = false;
+    juce::CriticalSection parametersLock;
+    bool presetLoadingInProgress = false;
 
     using NameFileMapping = std::pair<juce::String, const juce::File>;
     std::vector<NameFileMapping> presets;
-    juce::String                 currentPresetName;
-    std::atomic<bool>            currentPresetWasModified { false };
-    juce::CriticalSection        localResourcesLock;
+    juce::String currentPresetName;
+    std::atomic<bool> currentPresetWasModified { false };
+    juce::CriticalSection localResourcesLock;
 
     const juce::File findPresetFile (const juce::String& presetNameToLookFor);
 
@@ -93,10 +94,10 @@ private:
 
     void presetFilesAvailableChanged();
 
-    void parameterChanged (const juce::String &parameterID, float /* newValue */) override;
+    void parameterChanged (const juce::String& parameterID, float /* newValue */) override;
     void modifiedCurrentPreset();
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (StateAndPresetManager)
 };
 
-}
+} // namespace jb

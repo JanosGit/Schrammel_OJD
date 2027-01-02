@@ -23,7 +23,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 #include "PluginBase/SettingsManager.h"
 
 static const char* const welcomeMessage =
-R"(Welcome!
+    R"(Welcome!
 
 Thanks for downloading the OJD. It's a completely free and open source distortion plugin, modeled after a well known analogue guitar effects pedal.
 

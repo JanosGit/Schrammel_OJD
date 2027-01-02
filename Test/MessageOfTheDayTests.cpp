@@ -51,8 +51,7 @@ public:
 
     void answer (const juce::String& json)
     {
-        const auto response = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: "
-                              + juce::String (json.getNumBytesAsUTF8()) + "\r\n\r\n" + json;
+        const auto response = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: " + juce::String (json.getNumBytesAsUTF8()) + "\r\n\r\n" + json;
         connection->write (response.toRawUTF8(), static_cast<int> (response.getNumBytesAsUTF8()));
     }
 

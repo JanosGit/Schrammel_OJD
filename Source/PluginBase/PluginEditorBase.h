@@ -42,14 +42,23 @@ class PluginEditorBase : public juce::AudioProcessorEditor,
                          private juce::Value::Listener
 {
 public:
+    enum class IsResizable : bool
+    {
+        Yes = true,
+        No = false
+    };
 
-    enum class IsResizable    : bool { Yes = true, No = false };
-    enum class UseConstrainer : bool { Yes = true, No = false };
+    enum class UseConstrainer : bool
+    {
+        Yes = true,
+        No = false
+    };
 
     template <class ParameterProvider>
     PluginEditorBase (PluginAudioProcessorBase<ParameterProvider>& proc,
-                      IsResizable isResizable, UseConstrainer useConstrainer)
-      : juce::AudioProcessorEditor (proc)
+                      IsResizable isResizable,
+                      UseConstrainer useConstrainer)
+        : juce::AudioProcessorEditor (proc)
     {
         if (useConstrainer == UseConstrainer::Yes)
         {
@@ -72,9 +81,9 @@ public:
             // in your plugin processors constructor
             jassert (uiStateTree.isValid());
 
-            lastUIWidth .referTo (uiStateTree.getPropertyAsValue (uiStateTreeWidth,  nullptr));
+            lastUIWidth.referTo (uiStateTree.getPropertyAsValue (uiStateTreeWidth, nullptr));
             lastUIHeight.referTo (uiStateTree.getPropertyAsValue (uiStateTreeHeight, nullptr));
-            lastUIWidth. addListener (this);
+            lastUIWidth.addListener (this);
             lastUIHeight.addListener (this);
         }
     }
@@ -105,14 +114,11 @@ public:
     static const juce::ValueTree createUIStateSubtree()
     {
         return juce::ValueTree (uiStateTreeType,
-                                {
-                                    { uiStateTreeWidth,  defaultWidth },
-                                    { uiStateTreeHeight, defaultHeight }
-                                });
+                                { { uiStateTreeWidth, defaultWidth },
+                                  { uiStateTreeHeight, defaultHeight } });
     }
 
 private:
-
     void resized() override
     {
         checkComponentBounds (this);
@@ -121,7 +127,7 @@ private:
 
         // Store size
         lastUIHeight = getHeight();
-        lastUIWidth  = getWidth();
+        lastUIWidth = getWidth();
     }
 
     void valueChanged (juce::Value&) override
@@ -134,7 +140,10 @@ private:
     juce::Value lastUIWidth, lastUIHeight;
 };
 
-template <int w, int h> const juce::Identifier PluginEditorBase<w, h>::uiStateTreeType   ("uiState");
-template <int w, int h> const juce::Identifier PluginEditorBase<w, h>::uiStateTreeWidth  ("width");
-template <int w, int h> const juce::Identifier PluginEditorBase<w, h>::uiStateTreeHeight ("height");
-}
+template <int w, int h>
+const juce::Identifier PluginEditorBase<w, h>::uiStateTreeType ("uiState");
+template <int w, int h>
+const juce::Identifier PluginEditorBase<w, h>::uiStateTreeWidth ("width");
+template <int w, int h>
+const juce::Identifier PluginEditorBase<w, h>::uiStateTreeHeight ("height");
+} // namespace jb

@@ -45,33 +45,33 @@ static juce::RangedAudioParameter& getParameter (OJDAudioProcessor& proc, const 
 
 //==============================================================================
 OJDWebEditor::OJDWebEditor (OJDAudioProcessor& proc)
-  : jb::PluginEditorBase<WebUILayout::minWidth, WebUILayout::minHeight> (proc, IsResizable::Yes, UseConstrainer::Yes),
-    ojdProcessor (proc),
-    webView (juce::WebBrowserComponent::Options()
-                 .withBackend (juce::WebBrowserComponent::Options::Backend::webview2)
-                 .withWinWebView2Options (getWebView2Options())
-                 .withNativeIntegrationEnabled()
-                 .withOptionsFrom (driveRelay)
-                 .withOptionsFrom (toneRelay)
-                 .withOptionsFrom (volumeRelay)
-                 .withOptionsFrom (hpLpRelay)
-                 .withOptionsFrom (bypassRelay)
-                 .withOptionsFrom (controlParameterIndexReceiver)
-                 .withInitialisationData ("pluginInfo", getPluginInfo())
-                 .withNativeFunction ("getMessageOfTheDay", [this] (const auto&, auto completion) { requestMessageOfTheDay (std::move (completion)); })
-                 .withEventListener ("resizeStarted", [this] (const auto&) { webViewBoundsAtResizeStart = webView.getLocalBounds(); })
-                 .withEventListener ("resizeDragged", [this] (const auto& details) { resizeFromCorner (details); })
-                 .withEventListener ("presetBarReady", [this] (const auto&) { sendPresetBarState(); })
-                 .withEventListener ("loadPreset", [this] (const auto& details) { ojdProcessor.stateAndPresetManager.loadPreset (details["name"].toString()); })
-                 .withNativeFunction ("savePreset", [this] (const auto& args, auto completion) { savePreset (args, std::move (completion)); })
-                 .withEventListener ("undo", [this] (const auto&) { ojdProcessor.undoManager.undo(); })
-                 .withEventListener ("redo", [this] (const auto&) { ojdProcessor.undoManager.redo(); })
-                 .withResourceProvider ([] (const auto& url) { return getResource (url); })),
-    driveAttachment  (getParameter (proc, OJDParameters::Sliders::Drive::id),    driveRelay,  &proc.undoManager),
-    toneAttachment   (getParameter (proc, OJDParameters::Sliders::Tone::id),     toneRelay,   &proc.undoManager),
-    volumeAttachment (getParameter (proc, OJDParameters::Sliders::Volume::id),   volumeRelay, &proc.undoManager),
-    hpLpAttachment   (getParameter (proc, OJDParameters::Switches::HpLp::id),    hpLpRelay,   &proc.undoManager),
-    bypassAttachment (getParameter (proc, OJDParameters::Switches::Bypass::id),  bypassRelay, &proc.undoManager)
+    : jb::PluginEditorBase<WebUILayout::minWidth, WebUILayout::minHeight> (proc, IsResizable::Yes, UseConstrainer::Yes),
+      ojdProcessor (proc),
+      webView (juce::WebBrowserComponent::Options()
+                   .withBackend (juce::WebBrowserComponent::Options::Backend::webview2)
+                   .withWinWebView2Options (getWebView2Options())
+                   .withNativeIntegrationEnabled()
+                   .withOptionsFrom (driveRelay)
+                   .withOptionsFrom (toneRelay)
+                   .withOptionsFrom (volumeRelay)
+                   .withOptionsFrom (hpLpRelay)
+                   .withOptionsFrom (bypassRelay)
+                   .withOptionsFrom (controlParameterIndexReceiver)
+                   .withInitialisationData ("pluginInfo", getPluginInfo())
+                   .withNativeFunction ("getMessageOfTheDay", [this] (const auto&, auto completion) { requestMessageOfTheDay (std::move (completion)); })
+                   .withEventListener ("resizeStarted", [this] (const auto&) { webViewBoundsAtResizeStart = webView.getLocalBounds(); })
+                   .withEventListener ("resizeDragged", [this] (const auto& details) { resizeFromCorner (details); })
+                   .withEventListener ("presetBarReady", [this] (const auto&) { sendPresetBarState(); })
+                   .withEventListener ("loadPreset", [this] (const auto& details) { ojdProcessor.stateAndPresetManager.loadPreset (details["name"].toString()); })
+                   .withNativeFunction ("savePreset", [this] (const auto& args, auto completion) { savePreset (args, std::move (completion)); })
+                   .withEventListener ("undo", [this] (const auto&) { ojdProcessor.undoManager.undo(); })
+                   .withEventListener ("redo", [this] (const auto&) { ojdProcessor.undoManager.redo(); })
+                   .withResourceProvider ([] (const auto& url) { return getResource (url); })),
+      driveAttachment (getParameter (proc, OJDParameters::Sliders::Drive::id), driveRelay, &proc.undoManager),
+      toneAttachment (getParameter (proc, OJDParameters::Sliders::Tone::id), toneRelay, &proc.undoManager),
+      volumeAttachment (getParameter (proc, OJDParameters::Sliders::Volume::id), volumeRelay, &proc.undoManager),
+      hpLpAttachment (getParameter (proc, OJDParameters::Switches::HpLp::id), hpLpRelay, &proc.undoManager),
+      bypassAttachment (getParameter (proc, OJDParameters::Switches::Bypass::id), bypassRelay, &proc.undoManager)
 {
     proc.stateAndPresetManager.addChangeListener (this);
     proc.undoManager.addChangeListener (this);
@@ -98,7 +98,7 @@ void OJDWebEditor::constrainedResized()
 
 void OJDWebEditor::checkBounds (juce::Rectangle<int>& bounds, const juce::Rectangle<int>&, const juce::Rectangle<int>&, bool, bool, bool, bool)
 {
-    auto height        = juce::jmax (WebUILayout::minHeight, bounds.getHeight());
+    auto height = juce::jmax (WebUILayout::minHeight, bounds.getHeight());
     auto contentHeight = height - WebUILayout::presetBarHeight;
 
     bounds.setSize (WebUILayout::getWidthForContentHeight (contentHeight), height);
@@ -121,8 +121,8 @@ void OJDWebEditor::setControlHighlight (ParameterControlHighlightInfo info)
     // Pro Tools asks to highlight a control, e.g. when its automation is shown. The page draws the highlight.
     auto* details = new juce::DynamicObject();
     details->setProperty ("parameterIndex", info.parameterIndex);
-    details->setProperty ("isHighlighted",  info.isHighlighted);
-    details->setProperty ("colour",         "#" + info.suggestedColour.toDisplayString (false));
+    details->setProperty ("isHighlighted", info.isHighlighted);
+    details->setProperty ("colour", "#" + info.suggestedColour.toDisplayString (false));
 
     webView.emitEventIfBrowserIsVisible ("controlHighlight", juce::var (details));
 }
@@ -130,19 +130,19 @@ void OJDWebEditor::setControlHighlight (ParameterControlHighlightInfo info)
 //==============================================================================
 juce::String OJDWebEditor::getWebUIRoot()
 {
-   #ifdef OJD_WEB_UI_DEV_SERVER_URL
+#ifdef OJD_WEB_UI_DEV_SERVER_URL
     return OJD_WEB_UI_DEV_SERVER_URL;
-   #else
+#else
     return juce::WebBrowserComponent::getResourceProviderRoot();
-   #endif
+#endif
 }
 
 juce::var OJDWebEditor::getPluginInfo()
 {
     auto* info = new juce::DynamicObject();
-    info->setProperty ("version",   JucePlugin_VersionString);
-    info->setProperty ("commit",    juce::String (ProjectInfo::Git::commit));
-    info->setProperty ("branch",    juce::String (ProjectInfo::Git::branch));
+    info->setProperty ("version", JucePlugin_VersionString);
+    info->setProperty ("commit", juce::String (ProjectInfo::Git::commit));
+    info->setProperty ("branch", juce::String (ProjectInfo::Git::branch));
     info->setProperty ("buildDate", juce::Time::getCompilationDate().toString (true, true, false));
     return juce::var (info);
 }
@@ -177,7 +177,7 @@ void OJDWebEditor::pollMessageOfTheDay()
 
 void OJDWebEditor::resizeFromCorner (const juce::var& details)
 {
-    auto width  = static_cast<double> (details["width"])  * webViewBoundsAtResizeStart.getWidth();
+    auto width = static_cast<double> (details["width"]) * webViewBoundsAtResizeStart.getWidth();
     auto height = static_cast<double> (details["height"]) * webViewBoundsAtResizeStart.getHeight();
 
     // This applies the limits in checkBounds
@@ -195,11 +195,11 @@ void OJDWebEditor::sendPresetBarState()
     auto& presetManager = ojdProcessor.stateAndPresetManager;
 
     auto* state = new juce::DynamicObject();
-    state->setProperty ("presets",       presetManager.getPresetList());
+    state->setProperty ("presets", presetManager.getPresetList());
     state->setProperty ("currentPreset", presetManager.getCurrentPresetName());
-    state->setProperty ("isModified",    presetManager.isCurrentPresetModified());
-    state->setProperty ("canUndo",       ojdProcessor.undoManager.canUndo());
-    state->setProperty ("canRedo",       ojdProcessor.undoManager.canRedo());
+    state->setProperty ("isModified", presetManager.isCurrentPresetModified());
+    state->setProperty ("canUndo", ojdProcessor.undoManager.canUndo());
+    state->setProperty ("canRedo", ojdProcessor.undoManager.canRedo());
 
     webView.emitEventIfBrowserIsVisible ("presetBarState", juce::var (state));
 }
@@ -217,16 +217,15 @@ bool OJDWebEditor::SinglePageBrowser::pageAboutToLoad (const juce::String& newUR
 
 static const char* getMimeTypeForFile (const juce::String& filename)
 {
-    static const std::map<juce::String, const char*> mimeTypes =
-    {
+    static const std::map<juce::String, const char*> mimeTypes = {
         { "html", "text/html" },
-        { "js",   "text/javascript" },
-        { "css",  "text/css" },
-        { "svg",  "image/svg+xml" },
-        { "png",  "image/png" },
+        { "js", "text/javascript" },
+        { "css", "text/css" },
+        { "svg", "image/svg+xml" },
+        { "png", "image/png" },
         { "json", "application/json" },
         { "woff2", "font/woff2" },
-        { "ttf",  "font/ttf" }
+        { "ttf", "font/ttf" }
     };
 
     auto it = mimeTypes.find (filename.fromLastOccurrenceOf (".", false, false).toLowerCase());

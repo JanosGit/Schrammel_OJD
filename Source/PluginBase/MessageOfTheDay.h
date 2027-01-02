@@ -53,10 +53,10 @@ public:
         const juce::String text;
         const juce::URL link;
 
-        Message (int64_t  v, juce::String t, juce::URL l)
-          : version (v),
-            text (std::move (t)),
-            link (std::move (l))
+        Message (int64_t v, juce::String t, juce::URL l)
+            : version (v),
+              text (std::move (t)),
+              link (std::move (l))
         {}
     };
 
@@ -64,12 +64,11 @@ public:
     {
         std::unique_ptr<Message> generalMessage;
         std::unique_ptr<Message> updateMessage;
-
     };
 
     MessageOfTheDay (juce::URL messageURL, int64_t pluginVersion)
-      : url (std::move (messageURL)),
-        currentPluginVersion (pluginVersion)
+        : url (std::move (messageURL)),
+          currentPluginVersion (pluginVersion)
     {}
 
     /** Checks if there are new update and general messages available from the server.
@@ -88,25 +87,26 @@ public:
 
         // Start a background thread to ask the server for a message. It works with copies of all members it needs, since
         // this object might be deleted before the server has answered.
-        std::thread ([promisedMsg = std::move (promisedMessages), lastVersion = lastGeneralMessageVersion,
-                      requestURL = url, pluginVersion = currentPluginVersion] () mutable
-        {
+        std::thread ([promisedMsg = std::move (promisedMessages),
+                      lastVersion = lastGeneralMessageVersion,
+                      requestURL = url,
+                      pluginVersion = currentPluginVersion]() mutable {
             if (auto stream = requestURL.createInputStream (juce::URL::InputStreamOptions (juce::URL::ParameterHandling::inAddress)))
             {
                 auto json = juce::JSON::parse (*stream);
 
-                if (json.isVoid ())
+                if (json.isVoid())
                 {
                     promisedMsg.set_value (InfoAndUpdate());
                     return;
                 }
 
-                auto update  = json.getProperty ("Update", juce::var());
+                auto update = json.getProperty ("Update", juce::var());
                 auto general = json.getProperty ("GeneralMessage", juce::var());
 
                 InfoAndUpdate messages;
 
-                if (!update.isVoid())
+                if (! update.isVoid())
                 {
                     int64_t updateVersion = static_cast<juce::int64> (update.getProperty ("Version", static_cast<juce::int64> (pluginVersion)));
 
@@ -114,7 +114,7 @@ public:
                         messages.updateMessage = makeMessage (updateVersion, update);
                 }
 
-                if (!general.isVoid())
+                if (! general.isVoid())
                 {
                     int64_t generalMessageVersion = static_cast<juce::int64> (general.getProperty ("Version", static_cast<juce::int64> (lastVersion)));
 
@@ -128,7 +128,6 @@ public:
 
             promisedMsg.set_value (InfoAndUpdate());
             return;
-
         }).detach();
 
         // The thread is detached and runs while we already return the handle to the future message
@@ -146,4 +145,4 @@ private:
                                           v.getProperty ("Link", juce::var()).toString());
     }
 };
-}
+} // namespace jb

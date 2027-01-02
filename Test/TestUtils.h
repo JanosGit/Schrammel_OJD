@@ -126,4 +126,4 @@ inline bool allSamplesAreFinite (const juce::AudioBuffer<float>& buffer)
     return true;
 }
 
-}
+} // namespace TestUtils

@@ -31,11 +31,10 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 #include "Waveshaper.h"
 
 class OJDAudioProcessor
-  : public jb::PluginAudioProcessorBase<OJDParameters>,
-    public juce::AudioProcessorValueTreeState::Listener
+    : public jb::PluginAudioProcessorBase<OJDParameters>,
+      public juce::AudioProcessorValueTreeState::Listener
 {
 public:
-
     //==============================================================================
     OJDAudioProcessor();
 
@@ -49,7 +48,7 @@ public:
     // Keep the buffer based processBlock overloads of the base classes visible
     using juce::AudioProcessor::processBlock;
 
-    void parameterChanged (const juce::String &parameterID, float newValue) override;
+    void parameterChanged (const juce::String& parameterID, float newValue) override;
 
     juce::AudioProcessorEditor* createEditor() override;
 
@@ -72,8 +71,8 @@ private:
     enum SignalPath
     {
         hpf30,
-        biquadPreDriveBoost,   // dependent on Drive setting
-        biquadPreDriveNotch,   // dependent on Drive setting
+        biquadPreDriveBoost, // dependent on Drive setting
+        biquadPreDriveNotch, // dependent on Drive setting
         preWaveshaperGain,
         waveshaper,
         biquadPostDriveBoost1, // dependent on HP/LP
@@ -84,10 +83,10 @@ private:
         volume
     };
 
-    using HPF    = juce::dsp::ProcessorDuplicator<juce::dsp::IIR::Filter<float>, juce::dsp::IIR::Coefficients<float>>;
-    using LPF    = juce::dsp::ProcessorDuplicator<juce::dsp::IIR::Filter<float>, juce::dsp::IIR::Coefficients<float>>;
+    using HPF = juce::dsp::ProcessorDuplicator<juce::dsp::IIR::Filter<float>, juce::dsp::IIR::Coefficients<float>>;
+    using LPF = juce::dsp::ProcessorDuplicator<juce::dsp::IIR::Filter<float>, juce::dsp::IIR::Coefficients<float>>;
     using Biquad = juce::dsp::ProcessorDuplicator<juce::dsp::IIR::Filter<float>, juce::dsp::IIR::Coefficients<float>>;
-    using Gain   = juce::dsp::Gain<float>;
+    using Gain = juce::dsp::Gain<float>;
 
     juce::dsp::ProcessorChain<HPF, Biquad, Biquad, Gain, Waveshaper, Biquad, Biquad, Biquad, LPF, ToneStack, Gain> chain;
 

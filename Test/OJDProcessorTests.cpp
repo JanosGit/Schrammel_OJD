@@ -28,7 +28,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 using Catch::Matchers::WithinAbs;
 
 constexpr double sampleRate = 44100.0;
-constexpr int    blockSize  = 512;
+constexpr int blockSize = 512;
 
 /** The complete OJD signal path, ready to process. */
 class TestOJD
@@ -67,22 +67,21 @@ public:
     OJDAudioProcessor processor;
 };
 
-using Drive  = OJDParameters::Sliders::Drive;
-using Tone   = OJDParameters::Sliders::Tone;
+using Drive = OJDParameters::Sliders::Drive;
+using Tone = OJDParameters::Sliders::Tone;
 using Volume = OJDParameters::Sliders::Volume;
-using HpLp   = OJDParameters::Switches::HpLp;
+using HpLp = OJDParameters::Switches::HpLp;
 using Bypass = OJDParameters::Switches::Bypass;
 
 TEST_CASE ("OJD supports mono and stereo", "[OJD]")
 {
     TestOJD ojd;
 
-    const auto isSupported = [&] (const juce::AudioChannelSet& in, const juce::AudioChannelSet& out)
-    {
+    const auto isSupported = [&] (const juce::AudioChannelSet& in, const juce::AudioChannelSet& out) {
         return ojd.processor.isBusesLayoutSupported ({ { in }, { out } });
     };
 
-    const auto mono   = juce::AudioChannelSet::mono();
+    const auto mono = juce::AudioChannelSet::mono();
     const auto stereo = juce::AudioChannelSet::stereo();
 
     CHECK (isSupported (mono, mono));
@@ -132,8 +131,7 @@ TEST_CASE ("OJD volume has a range of 40 dB", "[OJD]")
 {
     TestOJD ojd;
 
-    const auto measureLevel = [&] (float volume)
-    {
+    const auto measureLevel = [&] (float volume) {
         ojd.set (Volume::id, volume);
         auto buffer = TestUtils::makeSine (1, 44100, 441.0, sampleRate, 0.1f);
         ojd.process (buffer);
@@ -142,7 +140,7 @@ TEST_CASE ("OJD volume has a range of 40 dB", "[OJD]")
     };
 
     const auto quiet = measureLevel (0.0f);
-    const auto loud  = measureLevel (1.0f);
+    const auto loud = measureLevel (1.0f);
     CHECK_THAT (loud - quiet, WithinAbs (40.0f, 0.05));
 }
 
@@ -151,18 +149,16 @@ TEST_CASE ("OJD drive adds harmonics", "[OJD]")
     TestOJD ojd;
 
     // The level of the third harmonic relative to the fundamental
-    const auto measureDistortion = [&] (float drive)
-    {
+    const auto measureDistortion = [&] (float drive) {
         ojd.set (Drive::id, drive);
         auto buffer = TestUtils::makeSine (1, 44100, 441.0, sampleRate, 0.01f);
         ojd.process (buffer);
 
         const juce::AudioBuffer<float> settled (buffer.getArrayOfWritePointers(), 1, 22100, 22000);
-        return std::abs (TestUtils::frequencyResponse (settled, 1323.0, sampleRate))
-             / std::abs (TestUtils::frequencyResponse (settled, 441.0, sampleRate));
+        return std::abs (TestUtils::frequencyResponse (settled, 1323.0, sampleRate)) / std::abs (TestUtils::frequencyResponse (settled, 441.0, sampleRate));
     };
 
-    const auto low  = measureDistortion (0.0f);
+    const auto low = measureDistortion (0.0f);
     const auto high = measureDistortion (1.0f);
     CAPTURE (low, high);
     CHECK (low < 0.05);
@@ -173,9 +169,9 @@ TEST_CASE ("OJD processes both stereo channels like a mono signal", "[OJD]")
 {
     TestOJD mono (1), stereo (2);
 
-    auto monoBuffer   = TestUtils::makeSine (1, 4096, 440.0, sampleRate, 0.5f);
+    auto monoBuffer = TestUtils::makeSine (1, 4096, 440.0, sampleRate, 0.5f);
     auto stereoBuffer = TestUtils::makeSine (2, 4096, 440.0, sampleRate, 0.5f);
-    mono  .process (monoBuffer);
+    mono.process (monoBuffer);
     stereo.process (stereoBuffer);
 
     for (int s = 0; s < monoBuffer.getNumSamples(); ++s)
@@ -211,7 +207,7 @@ TEST_CASE ("OJD delays the bypassed signal by the reported latency", "[OJD][Bypa
     ojd.set (Bypass::id, 1.0f);
 
     // The first bypassed block contains the fade
-    auto firstBlock  = TestUtils::makeRamp (numChannels, blockSize);
+    auto firstBlock = TestUtils::makeRamp (numChannels, blockSize);
     auto secondBlock = TestUtils::makeRamp (numChannels, blockSize, blockSize);
     ojd.process (firstBlock);
     ojd.process (secondBlock);

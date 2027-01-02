@@ -41,17 +41,17 @@ struct OJDParameters
 
         struct Drive
         {
-            static const juce::String                   id;
+            static const juce::String id;
         };
 
         struct Tone
         {
-            static const juce::String                   id;
+            static const juce::String id;
         };
 
         struct Volume
         {
-            static const juce::String                   id;
+            static const juce::String id;
 
             /** Takes the raw 0 to 10 parameter value and returns a -60dB to -20dB value. */
             static float dBValueFromRawValue (const std::atomic<float>& rawValue);
@@ -71,7 +71,7 @@ struct OJDParameters
         private:
             friend OJDParameters;
             static juce::String stringFromBoolConversion (bool isHp, int maximumStringLength);
-            static bool         boolFromStringConversion (const juce::String& text);
+            static bool boolFromStringConversion (const juce::String& text);
         };
 
         class Bypass
@@ -85,7 +85,7 @@ struct OJDParameters
         private:
             friend OJDParameters;
             static juce::String stringFromBoolConversion (bool isBypassed, int maximumStringLength);
-            static bool         boolFromStringConversion (const juce::String& text);
+            static bool boolFromStringConversion (const juce::String& text);
         };
     };
 

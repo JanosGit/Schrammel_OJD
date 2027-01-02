@@ -45,7 +45,7 @@ public:
     void checkBounds (juce::Rectangle<int>& bounds, const juce::Rectangle<int>&, const juce::Rectangle<int>&, bool, bool, bool, bool) override;
     void paint (juce::Graphics& g) override;
 
-    int  getControlParameterIndex (juce::Component&) override;
+    int getControlParameterIndex (juce::Component&) override;
     void setControlHighlight (ParameterControlHighlightInfo info) override;
 
 private:
@@ -102,10 +102,10 @@ private:
 
     // The relays have to be declared before the web view: it keeps references to them, so they must be created
     // before and destroyed after it. Members are destroyed in reverse order of declaration.
-    juce::WebSliderRelay       driveRelay  { "drive" };
-    juce::WebSliderRelay       toneRelay   { "tone" };
-    juce::WebSliderRelay       volumeRelay { "volume" };
-    juce::WebToggleButtonRelay hpLpRelay   { "hpLp" };
+    juce::WebSliderRelay driveRelay { "drive" };
+    juce::WebSliderRelay toneRelay { "tone" };
+    juce::WebSliderRelay volumeRelay { "volume" };
+    juce::WebToggleButtonRelay hpLpRelay { "hpLp" };
     juce::WebToggleButtonRelay bypassRelay { "bypass" };
 
     /** Receives the parameter under the mouse from the web page, for Pro Tools' automation shortcuts. */
@@ -113,7 +113,7 @@ private:
 
     SinglePageBrowser webView;
 
-    juce::WebSliderParameterAttachment       driveAttachment, toneAttachment, volumeAttachment;
+    juce::WebSliderParameterAttachment driveAttachment, toneAttachment, volumeAttachment;
     juce::WebToggleButtonParameterAttachment hpLpAttachment, bypassAttachment;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (OJDWebEditor)
