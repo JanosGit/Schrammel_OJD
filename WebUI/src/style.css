@@ -259,11 +259,6 @@ body[data-view='settings'] #pedal-body {
   opacity: 1;
 }
 
-/* Pro Tools automation highlight, see showControlHighlights() in ParameterIndex.ts */
-.automation-highlight {
-  filter: drop-shadow(0 0 2px var(--highlight-colour)) drop-shadow(0 0 4px var(--highlight-colour));
-}
-
 /* No transitions until the initial parameter values have arrived, see main.ts */
 body.loading * {
   transition: none !important;

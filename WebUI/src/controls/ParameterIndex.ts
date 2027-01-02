@@ -44,8 +44,7 @@ export interface ControlHighlight {
 /**
  * Shows which control is highlighted by Pro Tools, e.g. while the automation lane of its parameter is shown.
  *
- * OJDWebEditor forwards AudioProcessorEditor::setControlHighlight as a 'controlHighlight' event, and style.css draws
- * it.
+ * OJDWebEditor forwards AudioProcessorEditor::setControlHighlight as a 'controlHighlight' event.
  */
 export function showControlHighlights(): void {
   window.__JUCE__.backend.addEventListener('controlHighlight', (payload) => {
@@ -54,7 +53,37 @@ export function showControlHighlights(): void {
 
     if (control === null) return;
 
-    control.classList.toggle('automation-highlight', isHighlighted);
-    control.style.setProperty('--highlight-colour', colour);
+    control.style.filter = isHighlighted ? `url(#${updateGlowFilter(control, parameterIndex, colour)})` : '';
   });
+}
+
+/**
+ * Creates or updates the SVG filter that draws a glow around a control, and returns its id.
+ *
+ * The CSS function drop-shadow() would be simpler, but WebKit, i.e. the web view on macOS and Linux, ignores it for elements
+ * inside of an SVG. Each control has its own filter, as their colours can be different.
+ */
+function updateGlowFilter(control: SVGElement, parameterIndex: number, colour: string): string {
+  const id = `automation-highlight-${parameterIndex}`;
+  let filter = document.getElementById(id);
+
+  if (filter === null) {
+    // The filter area is larger than the control, to have space for the glow. The first step removes everything that's
+    // less than about 2/3 opaque, otherwise the glow would follow the translucent frame around the HP/LP switch. The glow
+    // is drawn on top of the control, but without the part that would cover it.
+    control.ownerSVGElement!.insertAdjacentHTML(
+      'beforeend',
+      `<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+        <feComponentTransfer result="shape"><feFuncA type="linear" slope="8" intercept="-5" /></feComponentTransfer>
+        <feDropShadow dx="0" dy="0" stdDeviation="2" />
+        <feDropShadow dx="0" dy="0" stdDeviation="4" />
+        <feComposite in2="shape" operator="out" result="glow" />
+        <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="glow" /></feMerge>
+      </filter>`,
+    );
+    filter = document.getElementById(id)!;
+  }
+
+  for (const shadow of filter.querySelectorAll('feDropShadow')) shadow.setAttribute('flood-color', colour);
+  return id;
 }

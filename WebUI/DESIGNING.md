@@ -29,7 +29,7 @@ undo and the save dialog work, but there's no sound. On the left you can choose:
 - **Presets:** a few, none, many or some with very long names
 - **Saving a preset:** works or fails. A name with a `/` always fails, as in the plugin.
 - **Window height:** or drag the corner of the plugin window. The plugin keeps the aspect ratio.
-- **Pro Tools highlight:** the frame Pro Tools asks for to mark a control
+- **Pro Tools highlight:** the glow around a control that Pro Tools has marked
 - **Automation:** moves all controls, as a DAW can do while it plays
 
 CSS changes appear as soon as you save. Other changes reload the page. The settings are part of the address, so you can send
@@ -63,6 +63,8 @@ a link like `/playground/?message=update&presets=many` to someone who runs the p
   the engine of Edge on Windows. Check your changes in Safari and in Chrome or Edge. Older versions of macOS have older
   versions of WebKit, so look up new CSS features on [caniuse.com](https://caniuse.com) and add a fallback if Safari
   supports them only since recently.
+- **Filters in `pedal.svg`:** Safari ignores CSS filter functions like `drop-shadow()` or `blur()` on elements inside of an SVG.
+  Use an SVG `<filter>` instead, like the shadows in the graphic do.
 
 These things need a change in the C++ code. Describe what you need in an issue or the pull request:
 
