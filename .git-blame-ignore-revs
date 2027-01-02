@@ -3,3 +3,6 @@
 
 # Line endings: Converted all files to LF
 5960a182c989f09eb35ee81d7fb9aa3dc2fae0a0
+
+# C++ code style: Adjust all source files to match new clang-format style
+f2fcd8228678c178673e0bc7b1cc50732081666a
