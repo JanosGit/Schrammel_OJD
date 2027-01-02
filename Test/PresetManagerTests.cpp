@@ -25,6 +25,26 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 
 using Catch::Matchers::WithinAbs;
 
+static void deletePresetFiles()
+{
+    for (const auto& file : jb::StateAndPresetManager::presetDirectory.findChildFiles (juce::File::findFiles, false, "*.xml"))
+        file.deleteFile();
+}
+
+/** Deletes all preset files when it's created, unless the preset folder is the one of an installed OJD. */
+struct PresetFileCleaner
+{
+    PresetFileCleaner()
+    {
+        // Stop here if the preset folder is the real one, e.g. because the definition in Test/CMakeLists.txt was
+        // changed
+        const auto realPresetsRoot = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory);
+        REQUIRE_FALSE (jb::StateAndPresetManager::presetDirectory.isAChildOf (realPresetsRoot));
+
+        deletePresetFiles();
+    }
+};
+
 /** Starts each test without any presets.
 
     This deletes files, but never the presets of an installed OJD: Test/CMakeLists.txt sets JucePlugin_Manufacturer to a
@@ -42,27 +62,9 @@ public:
 
     juce::RangedAudioParameter& drive() { return *processor.parameters.getParameter (OJDParameters::Sliders::Drive::id); }
 
-private:
-    static void deletePresetFiles()
-    {
-        for (const auto& file : jb::StateAndPresetManager::presetDirectory.findChildFiles (juce::File::findFiles, false, "*.xml"))
-            file.deleteFile();
-    }
+    /** The processor looks for presets when it's created, so this has to be declared before it. */
+    PresetFileCleaner fileCleaner;
 
-    // The processor looks for presets when it's created, so the files have to be deleted before
-    struct FileCleaner
-    {
-        FileCleaner()
-        {
-            // Stop here if the preset folder is the real one, e.g. because the definition in Test/CMakeLists.txt was changed
-            const auto realPresetsRoot = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory);
-            REQUIRE_FALSE (jb::StateAndPresetManager::presetDirectory.isAChildOf (realPresetsRoot));
-
-            deletePresetFiles();
-        }
-    } fileCleaner;
-
-public:
     OJDAudioProcessor processor;
     jb::StateAndPresetManager& presets = processor.stateAndPresetManager;
 };

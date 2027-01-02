@@ -95,7 +95,7 @@ private:
     /** The size of the web view when the user started to drag the resize corner. */
     juce::Rectangle<int> webViewBoundsAtResizeStart;
 
-    // The server might not have answered yet when the page asks for the message, so poll for a moment
+    /** The server might not have answered yet when the page asks for the message, so poll for a moment. */
     juce::TimedCallback messageTimer { [this] { pollMessageOfTheDay(); } };
     juce::WebBrowserComponent::NativeFunctionCompletion messageCompletion;
     int numMessagePollsLeft = 0;

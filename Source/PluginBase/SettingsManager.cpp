@@ -44,7 +44,6 @@ SettingsManager::SettingsManager()
 
     std::ifstream settingsFileStream (settingsFile.getFullPathName().toStdString());
 
-    // load the settings from the file stream
     if (settingsFileStream.is_open())
     {
         try
@@ -92,15 +91,15 @@ SettingsManager::~SettingsManager()
     clearSingletonInstance();
 }
 
-bool SettingsManager::settingExists (const juce::String& id)
+bool SettingsManager::settingExists (const juce::String& id) const
 {
     return settings.contains (id.toStdString());
 }
 
-bool SettingsManager::getBoolSetting (const juce::String& id, bool defaultVal) { return getSetting (id, defaultVal); }
-int64_t SettingsManager::getInt64Setting (const juce::String& id, int64_t defaultVal) { return getSetting (id, defaultVal); }
-double SettingsManager::getDoubleSetting (const juce::String& id, double defaultVal) { return getSetting (id, defaultVal); }
-juce::String SettingsManager::getStringSetting (const juce::String& id, const juce::String& defaultVal)
+bool SettingsManager::getBoolSetting (const juce::String& id, bool defaultVal) const { return getSetting (id, defaultVal); }
+int64_t SettingsManager::getInt64Setting (const juce::String& id, int64_t defaultVal) const { return getSetting (id, defaultVal); }
+double SettingsManager::getDoubleSetting (const juce::String& id, double defaultVal) const { return getSetting (id, defaultVal); }
+juce::String SettingsManager::getStringSetting (const juce::String& id, const juce::String& defaultVal) const
 {
     const auto s = id.toStdString();
 
@@ -120,7 +119,7 @@ void SettingsManager::writeSetting (const juce::String& id, const juce::String& 
 }
 
 template <typename T>
-T SettingsManager::getSetting (const juce::String& id, T defaultValue)
+T SettingsManager::getSetting (const juce::String& id, T defaultValue) const
 {
     const auto s = id.toStdString();
 

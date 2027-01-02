@@ -36,19 +36,19 @@ class StateAndPresetManager : public juce::ChangeBroadcaster,
                               private juce::AudioProcessorValueTreeState::Listener
 {
 public:
-    StateAndPresetManager (juce::AudioProcessor& processorToCotrol,
+    StateAndPresetManager (juce::AudioProcessor& processorToControl,
                            juce::AudioProcessorValueTreeState& apvts,
                            juce::StringArray&& managedParameters);
 
     ~StateAndPresetManager() override;
 
-    juce::StringArray getPresetList();
+    juce::StringArray getPresetList() const;
 
     /** Returns the name of the preset loaded or saved last, or an empty string if there was none.
 
         After restoring a session, a preset with this name doesn't have to exist.
      */
-    juce::String getCurrentPresetName();
+    juce::String getCurrentPresetName() const;
 
     /** Returns true if a parameter was changed since the current preset was loaded or saved. */
     bool isCurrentPresetModified() const { return currentPresetWasModified; }
@@ -88,7 +88,7 @@ private:
     std::atomic<bool> currentPresetWasModified { false };
     juce::CriticalSection localResourcesLock;
 
-    const juce::File findPresetFile (const juce::String& presetNameToLookFor);
+    const juce::File findPresetFile (const juce::String& presetNameToLookFor) const;
 
     juce::Result storePreset (const juce::String& presetName);
 

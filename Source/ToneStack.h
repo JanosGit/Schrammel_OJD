@@ -102,7 +102,7 @@ private:
     juce::dsp::Gain<float> hpfGain;
     float tone = 1.0f;
 
-    // Memory allocated and used by hpfTempBlock
+    /** Memory allocated and used by hpfTempBlock. */
     juce::HeapBlock<char> hpfTempMemory;
     juce::dsp::AudioBlock<float> hpfTempBlock;
 };

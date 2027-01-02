@@ -29,7 +29,7 @@ namespace jb
 
 /** Base class for a plugin editor with some useful basic things ready.
 
-    - It is designed with resizable plugin editors in mind. If IsResizable::Yes is passed to the constructor it will set up
+    - It is designed with resizable plugin editors in mind. If IsResizable::yes is passed to the constructor it will set up
       a connection to your processor's value tree to (re)store the size and will make the editor resizable by a bottom
       right resizer component.
     - It inherits juce::ComponentBoundsConstrainer and applies itself as the constrainer to the editor if desired. For
@@ -44,14 +44,14 @@ class PluginEditorBase : public juce::AudioProcessorEditor,
 public:
     enum class IsResizable : bool
     {
-        Yes = true,
-        No = false
+        yes = true,
+        no = false
     };
 
     enum class UseConstrainer : bool
     {
-        Yes = true,
-        No = false
+        yes = true,
+        no = false
     };
 
     template <class ParameterProvider>
@@ -60,17 +60,17 @@ public:
                       UseConstrainer useConstrainer)
         : juce::AudioProcessorEditor (proc)
     {
-        if (useConstrainer == UseConstrainer::Yes)
+        if (useConstrainer == UseConstrainer::yes)
         {
             // Using a constrainer for a non-resizable plugin makes no sense
-            jassert (isResizable == IsResizable::Yes);
+            jassert (isResizable == IsResizable::yes);
         }
 
-        if (isResizable == IsResizable::Yes)
+        if (isResizable == IsResizable::yes)
         {
             setResizable (true, true);
 
-            if (useConstrainer == UseConstrainer::Yes)
+            if (useConstrainer == UseConstrainer::yes)
                 setConstrainer (this);
 
             // Make the UI size restorable
@@ -125,7 +125,6 @@ private:
 
         constrainedResized();
 
-        // Store size
         lastUIHeight = getHeight();
         lastUIWidth = getWidth();
     }

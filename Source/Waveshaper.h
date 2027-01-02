@@ -76,7 +76,7 @@ public:
 
     void reset() override { oversampler->reset(); }
 
-    float getLatencyInSamples()
+    float getLatencyInSamples() const
     {
         return oversampler == nullptr ? 0.0f : oversampler->getLatencyInSamples();
     }

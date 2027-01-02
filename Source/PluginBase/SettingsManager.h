@@ -35,14 +35,14 @@ class SettingsManager : public juce::DeletedAtShutdown
 public:
     SettingsManager();
 
-    ~SettingsManager();
+    ~SettingsManager() override;
 
-    bool settingExists (const juce::String& id);
+    bool settingExists (const juce::String& id) const;
 
-    bool getBoolSetting (const juce::String& id, bool defaultVal);
-    int64_t getInt64Setting (const juce::String& id, int64_t defaultVal);
-    double getDoubleSetting (const juce::String& id, double defaultVal);
-    juce::String getStringSetting (const juce::String& id, const juce::String& defaultVal);
+    bool getBoolSetting (const juce::String& id, bool defaultVal) const;
+    int64_t getInt64Setting (const juce::String& id, int64_t defaultVal) const;
+    double getDoubleSetting (const juce::String& id, double defaultVal) const;
+    juce::String getStringSetting (const juce::String& id, const juce::String& defaultVal) const;
 
     void writeSetting (const juce::String& id, bool val);
     void writeSetting (const juce::String& id, int64_t val);
@@ -62,7 +62,7 @@ private:
     bool settingsWereWritten = false;
 
     template <typename T>
-    T getSetting (const juce::String& id, T defaultValue);
+    T getSetting (const juce::String& id, T defaultValue) const;
     template <typename T>
     void setSetting (const juce::String& id, T value);
 

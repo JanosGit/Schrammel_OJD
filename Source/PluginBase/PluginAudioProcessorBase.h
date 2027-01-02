@@ -52,8 +52,8 @@ namespace jb
         {
             return
             {
-                std::make_unique<AudioParameterFloat> ("a", "Parameter A", NormalisableRange<float> (-100.0f, 100.0f), 0),
-                std::make_unique<AudioParameterInt>   ("b", "Parameter B", 0, 5, 2)
+                std::make_unique<juce::AudioParameterFloat> ("a", "Parameter A", juce::NormalisableRange<float> (-100.0f, 100.0f), 0),
+                std::make_unique<juce::AudioParameterInt> ("b", "Parameter B", 0, 5, 2)
             };
         }
 
@@ -70,7 +70,7 @@ class PluginAudioProcessorBase : public juce::AudioProcessor
 public:
     //==============================================================================
     PluginAudioProcessorBase()
-        : AudioProcessor (createBusLayout()),
+        : juce::AudioProcessor (createBusLayout()),
           parameters (*this, &undoManager, getAPVTSType(), ParameterProvider::createParameterLayout()),
           stateAndPresetManager (*this, parameters, ParameterProvider::getPresetManagerParameters()),
           bypassParameter (parameters.getParameter (ParameterProvider::Bypass::id))
@@ -87,28 +87,28 @@ public:
 
         This declaration silences shadowing warnings and allows us to still override the double version if we want to.
      */
-    using AudioProcessor::processBlock;
+    using juce::AudioProcessor::processBlock;
 
     /** Same as above for the double version of processBlockBypassed. */
-    using AudioProcessor::processBlockBypassed;
+    using juce::AudioProcessor::processBlockBypassed;
 
     /** Most plugins should not need this anyway. */
-    virtual void releaseResources() override {}
+    void releaseResources() override {}
 
     /** Can be overridden if MIDI is needed. */
-    virtual bool acceptsMidi() const override { return JucePlugin_WantsMidiInput; }
-    virtual bool producesMidi() const override { return JucePlugin_ProducesMidiOutput; }
-    virtual bool isMidiEffect() const override { return JucePlugin_IsMidiEffect; }
+    bool acceptsMidi() const override { return JucePlugin_WantsMidiInput; }
+    bool producesMidi() const override { return JucePlugin_ProducesMidiOutput; }
+    bool isMidiEffect() const override { return JucePlugin_IsMidiEffect; }
 
     /** Should be overridden for plugins like reverb & delay. */
-    virtual double getTailLengthSeconds() const override { return 0.0; }
+    double getTailLengthSeconds() const override { return 0.0; }
 
     /** Can be overridden if programs are supported. */
-    virtual int getNumPrograms() override { return 1; }
-    virtual int getCurrentProgram() override { return 0; }
-    virtual void setCurrentProgram (int) override {}
-    virtual const juce::String getProgramName (int) override { return {}; }
-    virtual void changeProgramName (int, const juce::String&) override {}
+    int getNumPrograms() override { return 1; }
+    int getCurrentProgram() override { return 0; }
+    void setCurrentProgram (int) override {}
+    const juce::String getProgramName (int) override { return {}; }
+    void changeProgramName (int, const juce::String&) override {}
 
     /** This default implementation only reports a mono in- and output to the host.
 
@@ -119,16 +119,16 @@ public:
         return BusesProperties().withInput ("Input", juce::AudioChannelSet::mono(), true).withOutput ("Output", juce::AudioChannelSet::mono(), true);
     }
 
-    double getSampleRate() { return currentSampleRate; }
+    double getSampleRate() const { return currentSampleRate; }
 
-    int getMaxNumSamplesPerBlock() { return currentMaxNumSamplesPerBlock; }
+    int getMaxNumSamplesPerBlock() const { return currentMaxNumSamplesPerBlock; }
 
-    /** Creates a dsp::ProcessSpec object for the current settings of the processor.
+    /** Creates a juce::dsp::ProcessSpec object for the current settings of the processor.
 
         It contains the current processor's sampleRate, the current processor's max number of samples per block and the
         number of channels passed to the function.
      */
-    juce::dsp::ProcessSpec createProcessSpec (int numChannels)
+    juce::dsp::ProcessSpec createProcessSpec (int numChannels) const
     {
         juce::dsp::ProcessSpec spec;
         spec.sampleRate = currentSampleRate;
@@ -259,14 +259,14 @@ private:
         }
     }
 
-    // I don't ever plan to build a plugin without editor
+    /** I don't ever plan to build a plugin without editor. */
     bool hasEditor() const override { return true; }
 
 #ifdef JucePlugin_Name
     const juce::String getName() const override { return JucePlugin_Name; }
 #endif
 
-    juce::Identifier getAPVTSType()
+    juce::Identifier getAPVTSType() const
     {
         return getName().retainCharacters ("AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz1234567890-+_");
     }
@@ -286,14 +286,17 @@ private:
     int currentMaxNumSamplesPerBlock = 0;
     double currentSampleRate = 0.0;
 
-    // Bypass handling. The latency is always a whole number of samples, so the delay line doesn't need to interpolate.
+    /** The delay line for the bypassed signal.
+
+        The latency is always a whole number of samples, so the delay line doesn't need to interpolate.
+     */
     using DelayLine = juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::None>;
 
     juce::AudioProcessorParameter* bypassParameter;
     std::unique_ptr<DelayLine> delayLine;
     juce::AudioBuffer<float> bypassTempBuffer;
     bool lastBlockWasBypassed = false;
-    int bypassRampLen = 128;
+    static constexpr int bypassRampLen = 128;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PluginAudioProcessorBase)
 };

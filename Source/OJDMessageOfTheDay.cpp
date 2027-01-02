@@ -38,7 +38,7 @@ std::optional<OJDMessage> getMessageToShow (OJDAudioProcessor& processor, int ti
 
     if (! settingsManager.settingExists (motdVersion))
     {
-        settingsManager.writeSetting (motdVersion, int64_t (0));
+        settingsManager.writeSetting (motdVersion, static_cast<int64_t> (0));
         return OJDMessage { welcomeMessage, juce::URL ("https://schrammel.io") };
     }
 

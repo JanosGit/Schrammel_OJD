@@ -48,8 +48,8 @@ public:
 
     ~TestOJD()
     {
-        // The constructor of the processor sends a request to the server on a detached thread. Wait for the answer, so that
-        // the thread isn't still running when the test process exits.
+        // The constructor of the processor sends a request to the server on a detached thread. Wait for the answer, so
+        // that the thread isn't still running when the test process exits.
         processor.getMessageOfTheDay (60000);
     }
 

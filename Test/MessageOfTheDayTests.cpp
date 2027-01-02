@@ -28,8 +28,6 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 class SingleRequestServer
 {
 public:
-    SingleRequestServer() { listening = listener.createListener (0, "127.0.0.1"); }
-
     bool isListening() const { return listening; }
 
     juce::URL getURL() const { return juce::URL ("http://127.0.0.1:" + juce::String (listener.getBoundPort()) + "/motd.json"); }
@@ -58,7 +56,7 @@ public:
 private:
     juce::StreamingSocket listener;
     std::unique_ptr<juce::StreamingSocket> connection;
-    bool listening = false;
+    bool listening = listener.createListener (0, "127.0.0.1");
 };
 
 static const char* const updateToVersion200 = R"({ "Update": { "Version": 200, "Text": "New", "Link": "https://example.com" } })";
@@ -89,8 +87,8 @@ TEST_CASE ("Message of the day can be deleted while a request is running", "[Mes
     REQUIRE (server.isListening());
 
     // Reading freed memory doesn't fail reliably. So the deleted object is replaced by another one with a newer plugin
-    // version at the same address: if the request still accessed its deleted owner, it would find the version of the new
-    // object there and not report the update. The memory is static, so it's valid even if the thread is late.
+    // version at the same address: if the request still accessed its deleted owner, it would find the version of the
+    // new object there and not report the update. The memory is static, so it's valid even if the thread is late.
     static std::optional<jb::MessageOfTheDay> messageOfTheDay;
 
     messageOfTheDay.emplace (server.getURL(), 100);

@@ -45,7 +45,7 @@ static juce::RangedAudioParameter& getParameter (OJDAudioProcessor& proc, const 
 
 //==============================================================================
 OJDWebEditor::OJDWebEditor (OJDAudioProcessor& proc)
-    : jb::PluginEditorBase<WebUILayout::minWidth, WebUILayout::minHeight> (proc, IsResizable::Yes, UseConstrainer::Yes),
+    : jb::PluginEditorBase<WebUILayout::minWidth, WebUILayout::minHeight> (proc, IsResizable::yes, UseConstrainer::yes),
       ojdProcessor (proc),
       webView (juce::WebBrowserComponent::Options()
                    .withBackend (juce::WebBrowserComponent::Options::Backend::webview2)

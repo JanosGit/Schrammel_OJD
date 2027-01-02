@@ -49,15 +49,15 @@ class MessageOfTheDay
 public:
     struct Message
     {
-        const int64_t version;
-        const juce::String text;
-        const juce::URL link;
-
         Message (int64_t v, juce::String t, juce::URL l)
             : version (v),
               text (std::move (t)),
               link (std::move (l))
         {}
+
+        const int64_t version;
+        const juce::String text;
+        const juce::URL link;
     };
 
     struct InfoAndUpdate
@@ -85,8 +85,8 @@ public:
         std::promise<InfoAndUpdate> promisedMessages;
         auto futureMessages = promisedMessages.get_future();
 
-        // Start a background thread to ask the server for a message. It works with copies of all members it needs, since
-        // this object might be deleted before the server has answered.
+        // Start a background thread to ask the server for a message. It works with copies of all members it needs,
+        // since this object might be deleted before the server has answered.
         std::thread ([promisedMsg = std::move (promisedMessages),
                       lastVersion = lastGeneralMessageVersion,
                       requestURL = url,

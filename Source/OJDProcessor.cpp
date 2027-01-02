@@ -23,7 +23,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 #include "OJDWebEditor.h"
 #include "PluginBase/SettingsManager.h"
 
-// To avoid extremely much typing when assigning filter coefficients
+/** To avoid extremely much typing when assigning filter coefficients. */
 using BiquadCoeffs = juce::dsp::IIR::ArrayCoefficients<float>;
 
 OJDAudioProcessor::OJDAudioProcessor()

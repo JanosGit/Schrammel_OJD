@@ -29,8 +29,8 @@ int main (int argc, char* argv[])
 
     const auto result = Catch::Session().run (argc, argv);
 
-    // jb::MessageOfTheDay uses detached threads, which might not be completely done when their result is available. Give
-    // them a moment, so that they don't run into the destruction of static objects.
+    // jb::MessageOfTheDay uses detached threads, which might not be completely done when their result is available.
+    // Give them a moment, so that they don't run into the destruction of static objects.
     juce::Thread::sleep (100);
 
     return result;

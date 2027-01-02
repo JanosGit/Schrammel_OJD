@@ -45,7 +45,7 @@ public:
 
     void processBlock (juce::dsp::AudioBlock<float>& block) override;
 
-    // Keep the buffer based processBlock overloads of the base classes visible
+    /** Keeps the buffer based processBlock overloads of the base classes visible. */
     using juce::AudioProcessor::processBlock;
 
     void parameterChanged (const juce::String& parameterID, float newValue) override;
@@ -67,17 +67,17 @@ private:
     const std::atomic<float>& rawValueVolume;
     const std::atomic<float>& rawValueHpLp;
 
-    // Signal path
+    /** The processors in the chain, in the order of the signal path. */
     enum SignalPath
     {
         hpf30,
-        biquadPreDriveBoost, // dependent on Drive setting
-        biquadPreDriveNotch, // dependent on Drive setting
+        biquadPreDriveBoost, ///< Dependent on the Drive setting.
+        biquadPreDriveNotch, ///< Dependent on the Drive setting.
         preWaveshaperGain,
         waveshaper,
-        biquadPostDriveBoost1, // dependent on HP/LP
-        biquadPostDriveBoost2, // dependent on Drive setting
-        biquadPostDriveBoost3, // dependent on HP/LP
+        biquadPostDriveBoost1, ///< Dependent on HP/LP.
+        biquadPostDriveBoost2, ///< Dependent on the Drive setting.
+        biquadPostDriveBoost3, ///< Dependent on HP/LP.
         lpf6_3k,
         tone,
         volume
@@ -90,7 +90,7 @@ private:
 
     juce::dsp::ProcessorChain<HPF, Biquad, Biquad, Gain, Waveshaper, Biquad, Biquad, Biquad, LPF, ToneStack, Gain> chain;
 
-    // This lock is held for a short time when the drive changes & biquad coefficients are exchanged
+    /** This lock is held for a short time when the drive changes and biquad coefficients are exchanged. */
     juce::SpinLock biquadParameterLock;
     std::atomic<bool> biquadParametersUpdated { false };
 

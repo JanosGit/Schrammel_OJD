@@ -85,10 +85,10 @@ TEST_CASE ("The first block isn't faded if the plugin isn't bypassed", "[Bypass]
 
     struct Deleter
     {
-        void operator() (void* memory) const { ::operator delete (memory, std::align_val_t (alignof (DoublingProcessor))); }
+        void operator() (void* memory) const { ::operator delete (memory, static_cast<std::align_val_t> (alignof (DoublingProcessor))); }
     };
 
-    std::unique_ptr<void, Deleter> memory (::operator new (sizeof (DoublingProcessor), std::align_val_t (alignof (DoublingProcessor))));
+    std::unique_ptr<void, Deleter> memory (::operator new (sizeof (DoublingProcessor), static_cast<std::align_val_t> (alignof (DoublingProcessor))));
 
     // The volatile access keeps the compiler from removing the writes
     auto* bytes = static_cast<volatile unsigned char*> (memory.get());

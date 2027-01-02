@@ -21,14 +21,11 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 
 #include "PresetManager.h"
 
-#ifndef JB_PRESET_FILE_EXTENSION
-#define JB_PRESET_FILE_EXTENSION "xml"
-#endif
-
-using juce::File;
-
 namespace jb
 {
+
+static constexpr auto presetFileExtension = "xml";
+
 StateAndPresetManager::StateAndPresetManager (juce::AudioProcessor& processorToControl,
                                               juce::AudioProcessorValueTreeState& apvts,
                                               juce::StringArray&& managedParameters)
@@ -38,9 +35,9 @@ StateAndPresetManager::StateAndPresetManager (juce::AudioProcessor& processorToC
     if (! presetDirectory.exists())
         presetDirectory.createDirectory();
 
-    const auto fileExtensionWildcard = juce::String ("*.") + juce::String (JB_PRESET_FILE_EXTENSION);
+    const auto fileExtensionWildcard = juce::String ("*.") + juce::String (presetFileExtension);
 
-    auto allPresetsFound = presetDirectory.findChildFiles (File::TypesOfFileToFind::findFiles, false, fileExtensionWildcard);
+    auto allPresetsFound = presetDirectory.findChildFiles (juce::File::findFiles, false, fileExtensionWildcard);
 
     {
         juce::ScopedLock scopedLock (sharedResourcesLock);
@@ -75,7 +72,7 @@ bool StateAndPresetManager::loadPreset (const juce::String& presetName)
         juce::MemoryMappedFile file (presetFile, juce::MemoryMappedFile::readOnly);
 
         juce::ScopedValueSetter<bool> vs (presetLoadingInProgress, true);
-        setStateInformation (file.getData(), int (file.getSize()));
+        setStateInformation (file.getData(), static_cast<int> (file.getSize()));
 
         // The file also contains the name it was saved with, which is a different one if the user has renamed the file
         currentPresetName = presetName;
@@ -99,7 +96,7 @@ juce::Result StateAndPresetManager::savePreset (const juce::String& presetName)
     juce::ScopedLock localScopedLock (localResourcesLock);
 
     // Presets that already exist can always be replaced, their names obviously work on this system
-    if (findPresetFile (presetName) == File())
+    if (findPresetFile (presetName) == juce::File())
     {
         juce::StringArray charactersFound;
 
@@ -144,7 +141,7 @@ juce::Result StateAndPresetManager::storePreset (const juce::String& presetName)
     auto presetFileExisting = presetFile.getFullPathName().isNotEmpty();
 
     if (! presetFileExisting)
-        presetFile = presetDirectory.getChildFile (presetName + "." + JB_PRESET_FILE_EXTENSION);
+        presetFile = presetDirectory.getChildFile (presetName + "." + presetFileExtension);
 
     const auto couldNotWriteFile = juce::Result::fail ("The preset file couldn't be written");
 
@@ -173,7 +170,7 @@ juce::Result StateAndPresetManager::storePreset (const juce::String& presetName)
     return juce::Result::ok();
 }
 
-const juce::File StateAndPresetManager::findPresetFile (const juce::String& presetNameToLookFor)
+const juce::File StateAndPresetManager::findPresetFile (const juce::String& presetNameToLookFor) const
 {
     auto presetFile = std::find_if (presets.begin(), presets.end(), [&presetNameToLookFor] (const NameFileMapping& p) {
         return p.first == presetNameToLookFor;
@@ -199,12 +196,12 @@ void StateAndPresetManager::presetFilesAvailableChanged()
     sendChangeMessage();
 }
 
-juce::StringArray StateAndPresetManager::getPresetList()
+juce::StringArray StateAndPresetManager::getPresetList() const
 {
     juce::ScopedLock scopedLock (localResourcesLock);
 
     juce::StringArray presetList;
-    presetList.ensureStorageAllocated (int (presets.size()));
+    presetList.ensureStorageAllocated (static_cast<int> (presets.size()));
 
     for (auto& preset : presets)
         presetList.add (preset.first);
@@ -212,7 +209,7 @@ juce::StringArray StateAndPresetManager::getPresetList()
     return presetList;
 }
 
-juce::String StateAndPresetManager::getCurrentPresetName()
+juce::String StateAndPresetManager::getCurrentPresetName() const
 {
     juce::ScopedLock scopedLock (localResourcesLock);
     return currentPresetName;
@@ -248,8 +245,8 @@ void StateAndPresetManager::setStateInformation (const void* data, int sizeInByt
     if (presetNameLoaded.isEmpty())
         return;
 
-    // Only the name is restored. The preset file might not exist, e.g. because the user has deleted it or the session comes
-    // from another computer. Don't create it here, presets are only written when the user saves them.
+    // Only the name is restored. The preset file might not exist, e.g. because the user has deleted it or the session
+    // comes from another computer. Don't create it here, presets are only written when the user saves them.
     {
         juce::ScopedLock scopedLock (localResourcesLock);
         currentPresetName = presetNameLoaded;
@@ -274,12 +271,12 @@ void StateAndPresetManager::modifiedCurrentPreset()
     sendChangeMessage();
 }
 
-const File StateAndPresetManager::presetDirectory = File::getSpecialLocation (File::SpecialLocationType::userApplicationDataDirectory)
+const juce::File StateAndPresetManager::presetDirectory = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
 #if JUCE_MAC
-                                                        .getChildFile ("Audio/Presets")
+                                                              .getChildFile ("Audio/Presets")
 #endif
-                                                        .getChildFile (JucePlugin_Manufacturer)
-                                                        .getChildFile (JucePlugin_Name);
+                                                              .getChildFile (JucePlugin_Manufacturer)
+                                                              .getChildFile (JucePlugin_Name);
 
 const juce::Identifier StateAndPresetManager::presetNameID ("PresetName");
 juce::Array<juce::File> StateAndPresetManager::presetFilesAvailable;
