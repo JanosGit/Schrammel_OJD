@@ -1,0 +1,49 @@
+<!doctype html>
+<!--
+
+This file is part of the Schrammel OJD audio plugin.
+Copyright (C) 2027  Janos Buttgereit
+
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software Foundation,
+Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
+
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OJD playground</title>
+  </head>
+  <body>
+    <form id="controls" autocomplete="off">
+      <h1>OJD playground</h1>
+      <p>The plugin window with a mock instead of the plugin. The first three settings reload it.</p>
+
+      <label>Message <select id="message"></select></label>
+      <label>Presets <select id="presets"></select></label>
+      <label>Saving a preset <select id="save"></select></label>
+      <label>
+        Window height: <output id="height-output"></output>
+        <input id="height" type="range" max="1400" />
+      </label>
+      <label>Pro Tools highlight <select id="highlight"></select></label>
+      <label class="checkbox"><input id="automation" type="checkbox" /> Automation moves the controls</label>
+
+      <button id="reload" type="button">Reload the plugin window</button>
+    </form>
+
+    <main><iframe id="plugin-window" title="Plugin window"></iframe></main>
+    <script type="module" src="./playground.ts"></script>
+  </body>
+</html>

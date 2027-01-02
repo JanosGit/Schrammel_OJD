@@ -111,8 +111,7 @@ export class RotaryKnob {
   private setNormalisedValue(value: number): void {
     this.state.setNormalisedValue(Math.min(1, Math.max(0, value)));
 
-    // Outside the plugin, e.g. in a browser on the Vite dev server, there's no C++ side that sends the new value
-    // back. Notify the listeners of this state right away instead.
+    // Notify the listeners of this state right away, instead of waiting for the C++ side to send the new value back
     this.state.valueChangedEvent.callListeners();
   }
 

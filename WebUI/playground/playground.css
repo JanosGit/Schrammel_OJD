@@ -1,0 +1,75 @@
+/*
+
+This file is part of the Schrammel OJD audio plugin.
+Copyright (C) 2027  Janos Buttgereit
+
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software Foundation,
+Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
+
+ */
+
+/* The playground around the plugin window. None of this is part of the plugin, its styles are in src/style.css. */
+
+@import '../src/window-size.css';
+
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  background: #ececec;
+  color: #222;
+  font: 14px/1.4 system-ui, sans-serif;
+}
+
+#controls {
+  flex: none;
+  width: 260px;
+  box-sizing: border-box;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: white;
+  border-right: 1px solid #ccc;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 18px;
+}
+
+label:not(.checkbox) select,
+label:not(.checkbox) input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+
+main {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+}
+
+#plugin-window {
+  flex: none;
+  margin: auto;
+  border: none;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+}
