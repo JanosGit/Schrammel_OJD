@@ -24,17 +24,17 @@ import { parameterIndexAttribute } from './ParameterIndex';
 
 type SliderState = ReturnType<typeof getSliderState>;
 
-/** The angles of the minimum and maximum value, 0° being 12 o'clock */
+/** The angles of the minimum and maximum value, 0° being 12 o'clock. */
 const startAngleDegrees = -135;
 const endAngleDegrees = 135;
 
-/** Mouse travel in pixels for the full value range, like juce::Slider's default mouse drag sensitivity */
+/** Mouse travel in pixels for the full value range, like juce::Slider's default mouse drag sensitivity. */
 const pixelsForFullRange = 250;
 
-/** How long the value popup stays after the last mouse move over the knob, like juce::Slider's default */
+/** How long the value popup stays after the last mouse move over the knob, like juce::Slider's default. */
 const popupHoverTimeoutMs = 2000;
 
-/** How long hovering doesn't bring the popup back after a drag has ended, as in juce::Slider */
+/** How long hovering doesn't bring the popup back after a drag has ended, as in juce::Slider. */
 const popupPauseAfterDragMs = 250;
 
 /**
@@ -47,7 +47,7 @@ const popupPauseAfterDragMs = 250;
  * The knob deliberately has no CSS transition: it has to follow mouse drags and host automation without lag.
  */
 export class RotaryKnob {
-  /** An inner group that wraps the knob's content, so rotating it doesn't touch the outer group's position */
+  /** An inner group that wraps the knob's content, so rotating it doesn't touch the outer group's position. */
   private readonly rotator: SVGGElement;
   private readonly centreX: number;
   private readonly centreY: number;
@@ -55,7 +55,7 @@ export class RotaryKnob {
 
   private dragStart: { x: number; y: number; value: number } | null = null;
 
-  /** The popup element is shared by all knobs, so each knob remembers if it's the one showing it */
+  /** The popup element is shared by all knobs, so each knob remembers if it's the one showing it. */
   private isShowingPopup = false;
   private popupTimer: number | undefined;
   private lastDragEnd = -Infinity;

@@ -20,8 +20,10 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
  */
 
 /**
- * Checks the ids in the SVG graphics, as an SVG editor can easily change them by accident. Without this check, a missing
- * id would only be noticed when the UI loads, as main.ts looks up the parts of pedal.svg by their id.
+ * Checks the ids in the SVG graphics, as an SVG editor can easily change them by accident.
+ *
+ * Without this check, a missing id would only be noticed when the UI loads, as main.ts looks up the parts of pedal.svg
+ * by their id.
  *
  * Runs as part of `npm run build`, or on its own with `npm run check-svg`.
  */

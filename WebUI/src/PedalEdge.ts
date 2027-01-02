@@ -19,18 +19,19 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 
  */
 
-/** The housing's outline in pedal.svg and backside.svg, relative to the centre of the graphic, in SVG units */
+/** The housing's outline in pedal.svg and backside.svg, relative to the centre of the graphic, in SVG units. */
 const halfWidth = 365 / 2;
 const halfHeight = 731.461 / 2;
 const cornerRadius = 40;
 
-/** More strips make the corners rounder */
+/** More strips make the corners rounder. */
 const stripsPerCorner = 8;
 
 /**
- * Adds the edge of the housing, which is only visible while the pedal flips. CSS can only draw flat rectangles in 3D, so
- * the edge consists of narrow strips standing upright along the outline, like the staves of a barrel. Front and back
- * are drawn by the two SVGs.
+ * Adds the edge of the housing, which is only visible while the pedal flips.
+ *
+ * CSS can only draw flat rectangles in 3D, so the edge consists of narrow strips standing upright along the outline,
+ * like the staves of a barrel. Front and back are drawn by the two SVGs.
  *
  * This only sets the position of each strip along the outline. Its depth and colour, and the 3D transform, are defined
  * by .pedal-edge in style.css.

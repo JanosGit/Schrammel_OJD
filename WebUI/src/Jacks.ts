@@ -20,19 +20,23 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
  */
 
 /**
- * The position of the jacks relative to the centre of the pedal, in SVG units. They sit in the middle of the sides, so
- * they are farther away from the viewer than the front of the pedal, and perspective draws them a bit smaller and closer
- * to the centre. y and the profile below are about 3.5 % larger than they should appear, to make up for that.
+ * The position of the jacks relative to the centre of the pedal, in SVG units.
+ *
+ * They sit in the middle of the sides, so they are farther away from the viewer than the front of the pedal, and
+ * perspective draws them a bit smaller and closer to the centre. y and the profile below are about 3.5 % larger than
+ * they should appear, to make up for that.
  */
 const distanceFromCentre = 365 / 2;
 const y = 152;
 
-/** The number of flat strips that approximate the round shape */
+/** The number of flat strips that approximate the round shape. */
 const numStrips = 16;
 
 /**
- * The outline of a jack: its radius at some distances from the housing, like the profile of a turned part. The barrel
- * has to have room for a hole that looks right for a 6.3 mm plug (about 17 units, if the housing is 65 mm wide).
+ * The outline of a jack: its radius at some distances from the housing, like the profile of a turned part.
+ *
+ * The barrel has to have room for a hole that looks right for a 6.3 mm plug (about 17 units, if the housing is 65 mm
+ * wide).
  */
 const profile = [
   { distance: 0, radius: 36.2 },
@@ -42,8 +46,10 @@ const profile = [
 ];
 
 /**
- * Adds the input and output jack to the sides of the pedal. As they have to be visible from the front, the back and the
- * side, they are round 3D bodies made of flat strips, like the edge in PedalEdge.ts.
+ * Adds the input and output jack to the sides of the pedal.
+ *
+ * As they have to be visible from the front, the back and the side, they are round 3D bodies made of flat strips, like
+ * the edge in PedalEdge.ts.
  *
  * Each jack is an element of its own that contains the strips. They are positioned as if the jack pointed to the right,
  * the left one is simply turned around by the .left rule in style.css.
@@ -74,7 +80,7 @@ function addDisc(jack: HTMLElement, className: string, { distance, radius }: Pro
   jack.append(disc);
 }
 
-/** Adds the strips between two points of the profile: a cylinder if both have the same radius, otherwise a cone */
+/** Adds the strips between two points of the profile: a cylinder if both have the same radius, otherwise a cone. */
 function addRing(jack: HTMLElement, from: ProfilePoint, to: ProfilePoint): void {
   const length = to.distance - from.distance;
   const slope = from.radius - to.radius;

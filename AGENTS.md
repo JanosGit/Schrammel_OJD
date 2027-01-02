@@ -121,6 +121,8 @@ float getGainAt (float frequency, double sampleRate) const;
 ## Conventions
 
 - C++ code follows the [C++ code style](#c-code-style) above.
+- Docs in the TypeScript and JavaScript files follow the same content rules as the [C++ docs](#documentation), e.g. a one
+  sentence summary first, but use the usual JSDoc layout with leading `*`.
 - New source files, including CMake and web UI files, start with the GPL header. Use the current year, not the year of the
   surrounding files. Keep the original year when moving existing code into a new file.
 - CI builds the plugin with warnings as errors on all three platforms, so don't introduce new ones.

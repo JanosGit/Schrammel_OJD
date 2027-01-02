@@ -21,7 +21,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 
 import { getNativeFunction } from '@juce-framework/webview';
 
-/** The object created by OJDWebEditor::sendPresetBarState() */
+/** The object created by OJDWebEditor::sendPresetBarState(). */
 interface PresetBarState {
   presets: string[];
   currentPreset: string;
@@ -103,8 +103,10 @@ function updateMenuItems(): void {
 }
 
 /**
- * The menu is a part of the page instead of a <select> element. That would open a native menu of the operating system,
- * which looks different on each platform, and wouldn't allow to select the current preset again to discard changes.
+ * Sets up the preset menu, which is a part of the page instead of a <select> element.
+ *
+ * That would open a native menu of the operating system, which looks different on each platform, and wouldn't allow to
+ * select the current preset again to discard changes.
  */
 function setupPresetMenu(): void {
   menuButton.addEventListener('click', () => {

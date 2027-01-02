@@ -25,15 +25,15 @@ import { parameterIndexAttribute } from './ParameterIndex';
 type ToggleState = ReturnType<typeof getToggleState>;
 
 export interface SlideSwitchElements {
-  /** The element that reacts to clicks, usually the group containing everything below */
+  /** The element that reacts to clicks, usually the group containing everything below. */
   clickArea: SVGGElement;
-  /** The background of the state the knob is drawn in, in pedal.svg */
+  /** The background of the state the knob is drawn in, in pedal.svg. */
   background: SVGGraphicsElement;
-  /** The background of the other state, drawn on top of `background` */
+  /** The background of the other state, drawn on top of `background`. */
   alternateBackground: SVGGraphicsElement;
-  /** The sliding knob, at its position for the `background` state */
+  /** The sliding knob, at its position for the `background` state. */
   knob: SVGGElement;
-  /** How far the knob moves right in the alternate state, in SVG units */
+  /** How far the knob moves right in the alternate state, in SVG units. */
   travel: number;
 }
 
@@ -48,7 +48,7 @@ export class SlideSwitch {
   constructor(
     private readonly state: ToggleState,
     private readonly elements: SlideSwitchElements,
-    /** The parameter value that corresponds to the alternate background */
+    /** The parameter value that corresponds to the alternate background. */
     private readonly alternateValue: boolean,
   ) {
     const { clickArea, background, alternateBackground, knob, travel } = elements;

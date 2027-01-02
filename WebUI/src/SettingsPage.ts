@@ -23,7 +23,7 @@ import backsideUrl from './assets/backside.svg';
 import settingsIconUrl from './assets/grommet-icons/settings-option.svg';
 import { currentView, showView } from './Views';
 
-/** The object created by OJDWebEditor::getPluginInfo() */
+/** The object created by OJDWebEditor::getPluginInfo(). */
 interface PluginInfo {
   version: string;
   commit: string;
@@ -32,16 +32,17 @@ interface PluginInfo {
 }
 
 /**
- * The info passed to WebBrowserComponent::Options::withInitialisationData. It's there before the page loads, so unlike
- * a native function call there's no need to wait for it. JUCE wraps each value into an array. Without the plugin, e.g.
- * on the Vite dev server, it doesn't exist.
+ * Returns the info passed to WebBrowserComponent::Options::withInitialisationData.
+ *
+ * It's there before the page loads, so unlike a native function call there's no need to wait for it. JUCE wraps each
+ * value into an array. Without the plugin, e.g. on the Vite dev server, it doesn't exist.
  */
 function getPluginInfo(): PluginInfo | undefined {
   const data = window.__JUCE__.initialisationData as unknown as { pluginInfo?: PluginInfo[] };
   return data.pluginInfo?.[0];
 }
 
-/** Fills the settings page, the backside of the pedal, and connects the button that shows and hides it */
+/** Fills the settings page, the backside of the pedal, and connects the button that shows and hides it. */
 export function setupSettingsPage(): void {
   // These graphics don't need to be changed from code, so plain images are enough, unlike for the pedal
   document.querySelector<HTMLImageElement>('#backside')!.src = backsideUrl;

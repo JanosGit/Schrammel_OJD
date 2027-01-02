@@ -35,8 +35,9 @@ import { setupSettingsPage } from './SettingsPage';
 import './style.css';
 
 /**
- * The names of the relays in OJDWebEditor.h. Each WebSliderRelay / WebToggleButtonRelay on the C++ side has a
- * SliderState / ToggleState with the same name here.
+ * The names of the relays in OJDWebEditor.h.
+ *
+ * Each WebSliderRelay / WebToggleButtonRelay on the C++ side has a SliderState / ToggleState with the same name here.
  */
 const relayNames = {
   drive: 'drive',
@@ -46,10 +47,10 @@ const relayNames = {
   bypass: 'bypass',
 } as const;
 
-/** The x distance between the two knob positions of the slide switches in pedal.svg */
+/** The x distance between the two knob positions of the slide switches in pedal.svg. */
 const slideSwitchTravel = 26;
 
-/** Looks up an element of pedal.svg by its id */
+/** Looks up an element of pedal.svg by its id. */
 function element<T extends Element = SVGGElement>(id: string): T {
   const e = document.getElementById(id);
   if (e === null) throw new Error(`pedal.svg has no element with id '${id}'`);

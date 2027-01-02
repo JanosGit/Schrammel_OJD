@@ -22,7 +22,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301  USA
 import { getNativeFunction } from '@juce-framework/webview';
 import { showView } from './Views';
 
-/** The object created by OJDWebEditor::pollMessageOfTheDay() */
+/** The object created by OJDWebEditor::pollMessageOfTheDay(). */
 interface Message {
   text: string;
   link: string;
