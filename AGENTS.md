@@ -65,10 +65,62 @@ step until it's gone.
 After web UI changes, run `npm run build` in `WebUI`. It checks the SVG ids and the types. Run `npm ci` first if
 `node_modules` is missing.
 
+## C++ code style
+
+This style applies to all C++ code in the project, including `Source/PluginBase` and `Test`.
+
+### Formatting
+
+- `.clang-format` defines the formatting: 4 spaces, Allman braces, `foo (x)` but `size()` without arguments, `! x`,
+  `Type& x`, `{ 1, 2 }`.
+- Format the C++ files you changed with `clang-format -i <files>` (on macOS `xcrun clang-format`, it comes with Xcode).
+  Never format `Ext/`.
+- There is no column limit for code, clang-format keeps your line breaks. Wrap comments at 120 columns.
+- Use `// clang-format off` and `// clang-format on` only around sections where a manual alignment is clearly easier to
+  read, e.g. tables of coefficients. Keep existing guards.
+
+### Code
+
+- Names: `UpperCamelCase` for types and type template parameters, `lowerCamelCase` for functions, variables, constants and
+  non-type template parameters, `UPPER_CASE` for macros.
+- Explicit `juce::` prefix and `#pragma once` in headers.
+- Use named C++ casts for all conversions, also between number types: `static_cast<float> (i)`, not `float (i)` or
+  `(float) i`.
+- Prefer `constexpr` constants to macros, and initialise members in the class or the initialiser list.
+- `override` without `virtual`, `explicit` for constructors with a single argument, `const` where it shows the intent.
+- Use `auto` if the initialiser shows the type, and the explicit type if signedness or precision matter.
+- Public section first, then protected and private. Constructors and the destructor come first in their section,
+  after nested types.
+
+### Documentation
+
+- Declarations are documented with `/** */` directly above them, above the `template <...>` line if there is one. Don't use
+  `//` or `/*! */` for that. Short notes on constants may use `///<` on the same line.
+- The text starts on the `/**` line with a one sentence summary. More text follows after a blank line, indented by 4 spaces
+  and without leading `*`. The closing ` */` is on its own line, except for docs that fit on a single line.
+- All sentences end with a period, also in one-line docs.
+- Tags start with `@` and come last, in the order `@tparam`, `@param`, `@return`, `@see` / `@note`, without a colon after the
+  name. Leave out tags that only repeat the name. Put examples between `@code` and `@endcode`.
+- Mention what the signature doesn't show: units, valid ranges, allocations, threads and lifetimes.
+- Comments inside of functions explain why something is done, on the line above the code.
+
+```cpp
+/** Takes the normalised 0 to 1 tone value. */
+void setTone (float newTone);
+
+/** Returns the gain of the filter at a single frequency.
+
+    The result is only valid after prepare was called. It doesn't allocate, so it can be used on the audio thread.
+
+    @param frequency  The frequency in Hz, must be below half the sample rate.
+    @param sampleRate The sample rate in Hz.
+ */
+float getGainAt (float frequency, double sampleRate) const;
+```
+
 ## Conventions
 
-- Follow the style of the surrounding code: JUCE formatting (4 spaces, `foo (bar)`, braces on their own line), explicit
-  `juce::` prefix and `#pragma once` in headers.
+- C++ code follows the [C++ code style](#c-code-style) above.
 - New source files, including CMake and web UI files, start with the GPL header. Use the current year, not the year of the
   surrounding files. Keep the original year when moving existing code into a new file.
 - CI builds the plugin with warnings as errors on all three platforms, so don't introduce new ones.
